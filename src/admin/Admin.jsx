@@ -3,7 +3,7 @@ import { Link, NavLink, Route, Routes, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { ARBOLES, CATS, RUTAS, LOGO, CONTACTO } from '../data';
 import { useStore, set } from '../store';
-import { useTitle } from '../components/shared';
+import { useTitle, CrvCredit } from '../components/shared';
 import './admin.css';
 import Marketing from './Marketing';
 
@@ -170,6 +170,7 @@ function Login() {
         <button className="ad-btn" type="submit">Entrar</button>
         <p className="ad-demo">Demostración · usuario <b>verdely</b> · clave <b>demo2026</b></p>
         <Link to="/" className="link">← Volver a las propuestas</Link>
+        <CrvCredit className="ad-crv" />
       </motion.form>
     </div>
   );

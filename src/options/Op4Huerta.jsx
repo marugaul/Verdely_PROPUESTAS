@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ARBOLES, CATS, FINCA, HERO, PZ, RUTAS, wa } from '../data';
-import { Reveal, Parallax, Logo, CartButton, RoutesMap, Faq, ContactCards, WaFab, ProposalBar, useTitle } from '../components/shared';
+import { Reveal, Parallax, Logo, CartButton, RoutesMap, Faq, ContactCards, WaFab, ProposalBar, useTitle, CrvCredit } from '../components/shared';
 import { addToCart, useStore, saveOrder } from '../store';
 import './op4.css';
 
@@ -146,7 +146,7 @@ export default function Op4() {
 
       <section className="o4-faq"><div className="wrap o4-fg"><Reveal as="h2">Preguntas frecuentes</Reveal><Faq /></div></section>
       <section id="contacto" style={{ paddingTop: 0 }}><div className="wrap"><Reveal as="h2">Hablemos de tus frutales</Reveal><ContactCards /></div></section>
-      <footer className="o4-f"><div className="wrap"><Logo size={34} /><span>© {new Date().getFullYear()} Vivero Verdely · Frutales injertados · Pérez Zeledón</span></div></footer>
+      <footer className="o4-f"><div className="wrap"><Logo size={34} /><span>© {new Date().getFullYear()} Vivero Verdely · Frutales injertados · Pérez Zeledón</span><CrvCredit /></div></footer>
       <WaFab />
       <ProposalBar n={4} name="Huerta" />
     </div>

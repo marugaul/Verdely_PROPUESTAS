@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ARBOLES, FINCA, HERO, PZ, RUTAS, CONTACTO, wa } from '../data';
-import { Reveal, Parallax, Logo, CartButton, Faq, ContactCards, WaFab, ProposalBar, useTitle } from '../components/shared';
+import { Reveal, Parallax, Logo, CartButton, Faq, ContactCards, WaFab, ProposalBar, useTitle, CrvCredit } from '../components/shared';
 import { saveOrder } from '../store';
 import './op5.css';
 
@@ -136,7 +136,7 @@ export default function Op5() {
 
       <section id="preguntas" className="o5-faq"><div className="wrap o5-fg"><Reveal as="h2">Preguntas frecuentes</Reveal><Faq /></div></section>
       <section className="o5-ct"><div className="wrap"><Reveal as="h2">¿Listo para sembrar?</Reveal><ContactCards /></div></section>
-      <footer className="o5-f"><div className="wrap"><Logo size={34} /><span>© {new Date().getFullYear()} Vivero Verdely · Pérez Zeledón</span></div></footer>
+      <footer className="o5-f"><div className="wrap"><Logo size={34} /><span>© {new Date().getFullYear()} Vivero Verdely · Pérez Zeledón</span><CrvCredit /></div></footer>
       <AnimatePresence>{toast && <motion.div className="o5-toast" initial={{ y: 80 }} animate={{ y: 0 }} exit={{ y: 80 }}>{toast}</motion.div>}</AnimatePresence>
       <WaFab />
       <ProposalBar n={5} name="Cosecha" />

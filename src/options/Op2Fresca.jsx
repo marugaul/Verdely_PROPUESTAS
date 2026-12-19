@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ARBOLES, FINCA, PZ, CATS, byId } from '../data';
-import { Reveal, Logo, Catalog, CartButton, RoutesMap, Faq, ContactCards, WaFab, ProposalBar, ProductModal, useTitle } from '../components/shared';
+import { Reveal, Logo, Catalog, CartButton, RoutesMap, Faq, ContactCards, WaFab, ProposalBar, ProductModal, useTitle, CrvCredit } from '../components/shared';
 import { addToCart, useStore } from '../store';
 import './op2.css';
 
@@ -114,7 +114,7 @@ export default function Op2() {
         <p className="lead">Escríbenos y te ayudamos a escoger los frutales ideales para tu espacio.</p>
         <ContactCards />
       </div></section>
-      <footer className="o2-f"><div className="wrap"><Logo size={34} /><span>© {new Date().getFullYear()} Vivero Verdely · Frutales injertados · Pérez Zeledón</span></div></footer>
+      <footer className="o2-f"><div className="wrap"><Logo size={34} /><span>© {new Date().getFullYear()} Vivero Verdely · Frutales injertados · Pérez Zeledón</span><CrvCredit /></div></footer>
 
       <ProductModal a={open} onClose={() => setOpen(null)} />
       <WaFab />

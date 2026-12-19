@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { HERO, LOGO, FINCA, byId } from './data';
-import { Reveal, useTitle } from './components/shared';
+import { Reveal, useTitle, CrvCredit } from './components/shared';
 import { useStore, set } from './store';
 import './presentacion.css';
 
@@ -110,7 +110,7 @@ export default function Presentacion() {
         )}
       </div></section>
 
-      <footer className="pr-f"><div className="wrap"><img src={LOGO} alt="" width="40" height="40" /><span>Vivero Verdely · Frutales injertados · Pérez Zeledón, Costa Rica</span></div></footer>
+      <footer className="pr-f"><div className="wrap"><img src={LOGO} alt="" width="40" height="40" /><span>Vivero Verdely · Frutales injertados · Pérez Zeledón, Costa Rica</span><CrvCredit /></div></footer>
     </div>
   );
 }

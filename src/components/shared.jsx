@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence, useScroll, useTransform } from 'motion/react';
-import { ARBOLES, CATS, RUTAS, CONTACTO, FAQ, wa, byId, LOGO } from '../data';
+import { ARBOLES, CATS, RUTAS, CONTACTO, FAQ, wa, byId, LOGO, img } from '../data';
 import { useStore, addToCart, clearCart, saveOrder, set } from '../store';
 
 /* ---------- Animación al aparecer ---------- */
@@ -299,3 +299,12 @@ export function ProposalBar({ n, name }) {
 }
 
 export function useTitle(t) { useEffect(() => { document.title = t; window.scrollTo(0, 0); }, [t]); }
+
+export function CrvCredit({ className = '' }) {
+  return (
+    <a className={`crv ${className}`} href="https://www.crv-soft.com/" target="_blank" rel="noopener">
+      <span>Diseñado y desarrollado por</span>
+      <img src={img('crv-soft.png')} alt="CRV Soft" width="70" height="30" />
+    </a>
+  );
+}

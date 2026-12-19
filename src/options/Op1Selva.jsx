@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ARBOLES, FINCA, HERO, PZ, byId } from '../data';
-import { Reveal, Parallax, Logo, Catalog, CartButton, RoutesMap, Faq, ContactCards, WaFab, ProposalBar, ProductModal, useTitle } from '../components/shared';
+import { Reveal, Parallax, Logo, Catalog, CartButton, RoutesMap, Faq, ContactCards, WaFab, ProposalBar, ProductModal, useTitle, CrvCredit } from '../components/shared';
 import './op1.css';
 
 const QS = [
@@ -130,7 +130,7 @@ export default function Op1() {
         <ContactCards />
       </div></section>
 
-      <footer className="o1-f"><div className="wrap"><Logo size={36} /><span>© {new Date().getFullYear()} Vivero Verdely · Pérez Zeledón, Costa Rica</span></div></footer>
+      <footer className="o1-f"><div className="wrap"><Logo size={36} /><span>© {new Date().getFullYear()} Vivero Verdely · Pérez Zeledón, Costa Rica</span><CrvCredit /></div></footer>
 
       <ProductModal a={open} onClose={() => setOpen(null)} />
       <AnimatePresence>{lb && <motion.div className="modal-bg" onClick={() => setLb(null)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><motion.img src={lb} alt="Finca Verdely" style={{ maxHeight: '88vh', borderRadius: 18 }} initial={{ scale: 0.9 }} animate={{ scale: 1 }} /></motion.div>}</AnimatePresence>

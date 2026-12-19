@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { CATS, ARBOLES, FINCA, HERO, PZ, byId } from '../data';
-import { Reveal, Parallax, Logo, Catalog, CartButton, RoutesMap, Faq, ContactCards, WaFab, ProposalBar, useTitle } from '../components/shared';
+import { Reveal, Parallax, Logo, Catalog, CartButton, RoutesMap, Faq, ContactCards, WaFab, ProposalBar, useTitle, CrvCredit } from '../components/shared';
 import './op3.css';
 
 const BUB = [[16, 6, 8, 190], [20, 58, 2, 150], [27, 70, 50, 170], [14, 18, 56, 140], [1, 42, 34, 130], [28, 4, 34, 110]];
@@ -80,7 +80,7 @@ export default function Op3() {
         <p className="lead">Escríbenos y te atendemos al momento.</p>
         <ContactCards />
       </div></section>
-      <footer className="o3-f"><div className="wrap"><Logo size={34} /><span>© {new Date().getFullYear()} Vivero Verdely · Pérez Zeledón</span></div></footer>
+      <footer className="o3-f"><div className="wrap"><Logo size={34} /><span>© {new Date().getFullYear()} Vivero Verdely · Pérez Zeledón</span><CrvCredit /></div></footer>
       <WaFab />
       <ProposalBar n={3} name="Tropical" />
     </div>
