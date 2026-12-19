@@ -2,7 +2,7 @@
 
 Cinco propuestas navegables del sitio de Vivero Verdely (frutales injertados, Pérez Zeledón) y un panel administrativo de demostración.
 
-- **Ver en línea:** https://marugaul.github.io/Verdely_PROPUESTAS/
+- **Ver en línea:** https://viveroverdely.com (Cloudflare Pages) · https://marugaul.github.io/Verdely_PROPUESTAS/ (GitHub Pages)
 - Panel: `#/admin` · usuario `verdely` · clave `demo2026` (solo demostración, datos de ejemplo)
 
 ## Tecnología
@@ -14,4 +14,4 @@ npm run dev      # desarrollo
 npm run build    # genera dist/
 ```
 
-Cada push a `main` publica automáticamente en GitHub Pages (`.github/workflows/pages.yml`).
+Cada push a `main` publica automáticamente en GitHub Pages (`.github/workflows/pages.yml`) y en Cloudflare Pages (proyecto `verdely-propuestas`, build `npm run build`, salida `dist`).
