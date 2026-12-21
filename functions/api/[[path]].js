@@ -5,6 +5,7 @@
 //   ADMIN_PASSWORD (secreto)  clave inicial de todos los administradores
 //   BREVO_API_KEY  (secreto, opcional) envía el código por correo; sin ella el código se muestra en pantalla (modo demo)
 //   MAIL_FROM      (variable, opcional) remitente verificado en Brevo
+//   D1 binding "DB" → base verdely-stats, tabla ev (visitas, clics a WhatsApp y pedidos, sin cookies)
 //   KV binding "PANEL" → espacio KV donde se guardan códigos, sesiones, claves cambiadas y el contenido editable (rutas y banner)
 const OTP_TTL = 600, OTP_TRIES = 5, SESSION_TTL = 43200, COOL = 60, FAIL_MAX = 10;
 const enc = new TextEncoder();
@@ -43,9 +44,59 @@ async function sendMail(env, to, code) {
   return r.ok;
 }
 
+// ---------- Visitas (D1) ----------
+const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp\/|headless|lighthouse|monitor/i;
+function source(ref, utm, host) {
+  const u = (utm || '').toLowerCase();
+  if (u) return /fb|facebook/.test(u) ? 'Facebook' : /ig|insta/.test(u) ? 'Instagram' : /wa|whats/.test(u) ? 'WhatsApp' : /google/.test(u) ? 'Google' : /tiktok/.test(u) ? 'TikTok' : 'Otros';
+  let h = '';
+  try { h = new URL(ref).hostname.replace(/^www\./, ''); } catch { return 'Directo'; }
+  if (!h || h === host || h.endsWith('.' + host)) return 'Directo';
+  if (/google\./.test(h)) return 'Google';
+  if (/facebook\.com|fb\.com|fb\.me/.test(h)) return 'Facebook';
+  if (/instagram\.com/.test(h)) return 'Instagram';
+  if (/whatsapp|wa\.me/.test(h)) return 'WhatsApp';
+  if (/tiktok\.com/.test(h)) return 'TikTok';
+  if (/bing\.|yahoo\.|duckduckgo\.|ecosia\./.test(h)) return 'Otros buscadores';
+  return 'Otros sitios';
+}
+const crDay = (ts) => new Date(ts - 6 * 3600e3).toISOString().slice(0, 10); // día en hora de Costa Rica
+
 export async function onRequest({ request: req, env, params }) {
   const route = (params.path || []).join('/');
   if (!env.PANEL) return J({ server: false }, 501);
+
+  if (route === 'hit' && req.method === 'POST') {
+    if (!env.DB) return J({ ok: false }, 501);
+    const ua = req.headers.get('user-agent') || '';
+    if (BOT.test(ua)) return J({ ok: true });
+    const b = await req.json().catch(() => ({}));
+    const t = ['view', 'wa', 'order'].includes(b.t) ? b.t : 'view';
+    const now = Date.now(), day = crDay(now);
+    const ip = req.headers.get('cf-connecting-ip') || '';
+    const vid = (await sha(ip + '|' + ua + '|' + day + '|' + (env.ADMIN_PASSWORD || 'v'))).slice(0, 16); // anónimo, cambia cada día
+    const dev = /mobile|android|iphone|ipad/i.test(ua) ? 'Celular' : 'Computadora';
+    const host = new URL(req.url).hostname.replace(/^www\./, '');
+    await env.DB.prepare('INSERT INTO ev (ts, day, t, p, src, dev, cc, vid) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(now, day, t, String(b.p || '/').slice(0, 80), source(String(b.r || ''), String(b.u || '').slice(0, 40), host), dev, req.cf?.country || '', vid).run();
+    return J({ ok: true });
+  }
+
+  if (route === 'stats' && req.method === 'GET') {
+    if (!(await session(req, env))) return J({ error: 'Tu sesión venció. Entra de nuevo.' }, 401);
+    if (!env.DB) return J({ error: 'Falta la base de datos.' }, 501);
+    const days = Math.min(90, Math.max(7, Number(new URL(req.url).searchParams.get('d')) || 30));
+    const from = crDay(Date.now() - (days - 1) * 86400e3);
+    const q = (sql) => env.DB.prepare(sql).bind(from).all().then((r) => r.results);
+    const [porDia, fuentes, paginas, equipos, paises] = await Promise.all([
+      q("SELECT day, SUM(t='view') AS v, COUNT(DISTINCT CASE WHEN t='view' THEN vid END) AS u, SUM(t='wa') AS wa, SUM(t='order') AS o FROM ev WHERE day >= ? GROUP BY day ORDER BY day"),
+      q("SELECT src AS k, COUNT(*) AS n FROM ev WHERE day >= ? AND t='view' GROUP BY src ORDER BY n DESC"),
+      q("SELECT p AS k, COUNT(*) AS n FROM ev WHERE day >= ? AND t='view' GROUP BY p ORDER BY n DESC LIMIT 8"),
+      q("SELECT dev AS k, COUNT(*) AS n FROM ev WHERE day >= ? AND t='view' GROUP BY dev ORDER BY n DESC"),
+      q("SELECT cc AS k, COUNT(*) AS n FROM ev WHERE day >= ? AND t='view' GROUP BY cc ORDER BY n DESC LIMIT 6"),
+    ]);
+    return J({ days, from, porDia, fuentes, paginas, equipos, paises });
+  }
   const body = req.method === 'POST' ? await req.json().catch(() => ({})) : {};
   const admins = list(env.ADMIN_EMAILS), editable = list(env.ADMIN_CAN_CHANGE);
 
