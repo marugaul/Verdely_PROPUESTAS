@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ARBOLES, CATS, RUTAS, wa } from '../data';
+import { ARBOLES, CATS, wa } from '../data';
+import { useRutas } from '../content';
 import { Reveal } from '../components/shared';
 import { addToCart, useStore, saveOrder } from '../store';
 
@@ -7,13 +8,14 @@ import { addToCart, useStore, saveOrder } from '../store';
 export default function O1Pedido() {
   const [oc, setOc] = useState('todas');
   const [nombre, setNombre] = useState('');
-  const [ruta, setRuta] = useState('gam');
+  const RUTAS = useRutas();
+  const [ruta, setRuta] = useState('');
   const [done, setDone] = useState(false);
   const cart = useStore((s) => s.cart);
   const hidden = useStore((s) => s.hidden);
   const items = ARBOLES.filter((x) => cart[x.id]);
   const n = items.reduce((s, x) => s + cart[x.id], 0);
-  const r = RUTAS.find((x) => x.k === ruta);
+  const r = RUTAS.find((x) => x.k === ruta) || RUTAS[0] || { n: 'Retiro en el vivero', k: '' };
   const msg = `Hola Vivero Verdely, soy ${nombre || '…'}. Quiero encargar: ${items.map((x) => cart[x.id] + ' ' + x.n).join(', ')}. Ruta: ${r.n}.`;
   return (
     <section id="pedido" className="o1-or"><div className="wrap">
@@ -37,7 +39,7 @@ export default function O1Pedido() {
           <ul>{items.length ? items.map((x) => <li key={x.id}><span>{x.n}</span><b>× {cart[x.id]}</b></li>) : <li className="muted">Todavía no has escogido árboles.</li>}</ul>
           {!!n && <p className="o1-tot">{n} árbol{n > 1 ? 'es' : ''} · adelanto ₡{(n * 1000).toLocaleString('es-CR')}</p>}
           <label>Tu nombre<input value={nombre} onChange={(e) => setNombre(e.target.value)} autoComplete="name" placeholder="¿Cómo te llamas?" /></label>
-          <label>Ruta<select value={ruta} onChange={(e) => setRuta(e.target.value)}>{RUTAS.map((x) => <option key={x.k} value={x.k}>Ruta {x.n}: {x.d}</option>)}</select></label>
+          <label>Ruta<select value={r.k} onChange={(e) => setRuta(e.target.value)}>{RUTAS.map((x) => <option key={x.k} value={x.k}>Ruta {x.n}: {x.d}{x.fecha ? ` · próxima: ${x.fecha}` : ''}</option>)}</select></label>
           <a className="btn wide" aria-disabled={!n} href={n ? wa(msg) : undefined} target="_blank" rel="noopener"
             onClick={() => { if (n) { saveOrder({ nombre: nombre || 'Cliente web', ruta: r.n, items: items.map((x) => ({ id: x.id, n: x.n, q: cart[x.id] })), total: n }); setDone(true); } }}>
             {n ? 'Enviar pedido por WhatsApp' : 'Agrega árboles para continuar'}</a>

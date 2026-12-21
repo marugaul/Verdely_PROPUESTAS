@@ -92,6 +92,7 @@ h1,h2,h3{margin:0 0 .4em;line-height:1.05}
 .rt i{flex:none;width:14px;height:14px;border-radius:50%;background:var(--c);margin-top:6px}
 .rt b{display:block;font-size:18px}
 .rt span span{color:var(--soft);font-size:14.5px}
+.rt-f{display:inline-block;margin-top:6px;font-style:normal;font-size:13px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent);border-radius:999px;padding:3px 10px}
 
 /* FAQ */
 .faq{display:grid;gap:10px}

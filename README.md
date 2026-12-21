@@ -11,7 +11,8 @@ Las otras propuestas (`src/Presentacion.jsx`, `src/options/Op2`–`Op5`) siguen 
     - `ADMIN_CAN_CHANGE` (variable): correos que pueden cambiar su propia clave desde "Mi cuenta". Los demás quedan con clave fija.
     - `ADMIN_PASSWORD` (secreto): clave inicial. Cuando alguien la cambia desde el panel, se guarda cifrada (PBKDF2) en KV.
     - `BREVO_API_KEY` (secreto, opcional) y `MAIL_FROM`: envían el código por correo. Sin la llave, el código se muestra en pantalla (modo demo).
-    - Binding KV `PANEL` (Settings → Bindings): códigos, sesiones y claves cambiadas.
+    - Binding KV `PANEL` (Settings → Bindings): códigos, sesiones, claves cambiadas y el contenido editable.
+  - Panel → "Rutas y banner": Verdely cambia las rutas de entrega (nombre, lugares, próxima entrega, color, visible) y los textos del banner. En GitHub Pages los cambios quedan solo en ese navegador.
   - **GitHub Pages** no tiene servidor: el panel funciona en modo demo con `ADMIN_EMAILS` (variable) y `ADMIN_PASSWORD` (secreto) de GitHub → Settings → Secrets and variables → Actions. Al sitio solo llegan huellas SHA-256.
 
 ## Tecnología

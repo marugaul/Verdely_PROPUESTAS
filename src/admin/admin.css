@@ -106,3 +106,26 @@
 .ad-pw label{display:grid;gap:6px;font-weight:600;font-size:14px}
 .ad-pw input{font:inherit;font-size:16px;border:1.5px solid #e2e8f0;border-radius:12px;padding:12px;min-height:48px}
 .ad-ok{color:#15803d;margin:0;font-size:14px}
+
+.ad-cont{display:grid;gap:16px;padding-bottom:90px}
+.ad-rl{display:grid;gap:10px;margin-top:10px}
+.ad-ri{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,2fr) minmax(0,1.2fr);gap:10px;align-items:end;border:1px solid #e2e8f0;border-radius:14px;padding:12px}
+.ad-ri.off{opacity:.55}
+.ad-ri label{display:grid;gap:4px;font-size:12.5px;font-weight:600;color:#475569}
+.ad-ri input:not([type=color]):not([type=checkbox]),.ad-bi input{font:inherit;font-size:15px;border:1.5px solid #e2e8f0;border-radius:10px;padding:9px 10px;min-height:42px;width:100%}
+.ad-ri input[type=color]{width:44px;height:42px;border:0;padding:0;background:none;cursor:pointer}
+.ad-ra{grid-column:1/-1;display:flex;gap:8px;align-items:center;justify-content:flex-end}
+.ad-ra button,.ad-bi button{border:1px solid #e2e8f0;background:#fff;border-radius:10px;min-width:42px;min-height:40px;padding:0 10px;cursor:pointer}
+.ad-ra .del,.ad-bi .del{color:#b91c1c}
+.ad-sw{display:flex!important;align-items:center;gap:8px;margin-right:auto;font-size:14px!important;color:#0f172a!important;cursor:pointer}
+.ad-sw input{width:20px;height:20px;accent-color:#15803d}
+.ad-add{margin-top:12px;border:1.5px dashed #94a3b8;background:#f8fafc;border-radius:12px;min-height:44px;padding:0 16px;font-weight:700;cursor:pointer}
+.ad-add.ghost{border-style:solid;border-color:#e2e8f0;background:#fff;font-weight:600}
+.ad-hint{color:#64748b;font-size:13px;margin:10px 0 0}
+.ad-bl{display:grid;gap:8px;margin-top:10px;max-height:420px;overflow:auto;padding-right:4px}
+.ad-bi{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px}
+.ad-brow{display:flex;gap:10px;flex-wrap:wrap}
+.ad-savebar{position:sticky;bottom:12px;display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap;background:#fff;border-radius:16px;padding:12px 16px;box-shadow:0 10px 30px #0002}
+.ad-savebar p{margin:0 auto 0 0}
+.ad-btn.ghost{background:#fff;color:#0d2b1c;border:1.5px solid #cbd5e1}
+@media(max-width:820px){.ad-ri{grid-template-columns:44px minmax(0,1fr)}.ad-ri .w,.ad-ri label:nth-of-type(3){grid-column:1/-1}.ad-ra{flex-wrap:wrap}}

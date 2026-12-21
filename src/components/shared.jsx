@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence, useScroll, useTransform } from 'motion/react';
-import { ARBOLES, CATS, RUTAS, CONTACTO, FAQ, wa, byId, LOGO, img } from '../data';
+import { ARBOLES, CATS, CONTACTO, FAQ, wa, byId, LOGO, img } from '../data';
+import { useRutas } from '../content';
 import { useStore, addToCart, clearCart, saveOrder, set } from '../store';
 
 /* ---------- Animación al aparecer ---------- */
@@ -136,12 +137,13 @@ export function CartButton({ label = 'Mi pedido' }) {
 
 export function CartDrawer({ open, onClose }) {
   const cart = useStore((s) => s.cart);
+  const RUTAS = useRutas();
   const [nombre, setNombre] = useState('');
-  const [ruta, setRuta] = useState(RUTAS[0].k);
+  const [ruta, setRuta] = useState('');
   const [sent, setSent] = useState(false);
   const items = Object.entries(cart).map(([id, q]) => ({ a: byId(id), q })).filter((x) => x.a);
   const total = items.reduce((s, x) => s + x.q, 0);
-  const r = RUTAS.find((x) => x.k === ruta) || { n: 'Retiro en el vivero', d: '' };
+  const r = ruta === 'vivero' ? { n: 'Retiro en el vivero', d: '' } : RUTAS.find((x) => x.k === ruta) || RUTAS[0] || { n: 'Retiro en el vivero', d: '' };
   const msg = `Hola Vivero Verdely, soy ${nombre || '…'}. Quiero encargar: ${items.map((x) => `${x.q} ${x.a.n}`).join(', ')}. Ruta: ${r.n}${r.d ? ' (' + r.d + ')' : ''}.`;
   const send = () => {
     saveOrder({ nombre: nombre || 'Cliente web', ruta: r.n, items: items.map((x) => ({ id: x.a.id, n: x.a.n, q: x.q })), total });
@@ -171,8 +173,8 @@ export function CartDrawer({ open, onClose }) {
               <div className="df">
                 <div className="dsum"><span>{total} árbol{total > 1 ? 'es' : ''}</span><b>Adelanto ₡{(total * 1000).toLocaleString('es-CR')}</b></div>
                 <label>Tu nombre<input value={nombre} onChange={(e) => setNombre(e.target.value)} autoComplete="name" /></label>
-                <label>Entrega<select value={ruta} onChange={(e) => setRuta(e.target.value)}>
-                  {RUTAS.map((x) => <option key={x.k} value={x.k}>Ruta {x.n}: {x.d}</option>)}
+                <label>Entrega<select value={ruta === 'vivero' ? 'vivero' : r.k} onChange={(e) => setRuta(e.target.value)}>
+                  {RUTAS.map((x) => <option key={x.k} value={x.k}>Ruta {x.n}: {x.d}{x.fecha ? ` · próxima: ${x.fecha}` : ''}</option>)}
                   <option value="vivero">Retiro en el vivero</option>
                 </select></label>
                 {sent ? (
@@ -195,7 +197,9 @@ const CR = [[-85.7, 11.2], [-85.2, 11.05], [-84.9, 11.0], [-84.4, 10.95], [-83.9
 const pj = ([x, y]) => [+((x + 86) * 160).toFixed(1), +((11.35 - y) * 150).toFixed(1)];
 const PZ_ = [-83.45, 9.22];
 export function RoutesMap({ land = '#cfe2c9', sea = '#e6efe3', ink = '#132218', compact }) {
-  const [rk, setRk] = useState('caribe');
+  const RUTAS = useRutas();
+  const [sel, setRk] = useState('caribe');
+  const rk = RUTAS.some((r) => r.k === sel) ? sel : RUTAS[0]?.k;
   const [px, py] = pj(PZ_);
   return (
     <div className={`routes ${compact ? 'compact' : ''}`}>
@@ -231,7 +235,7 @@ export function RoutesMap({ land = '#cfe2c9', sea = '#e6efe3', ink = '#132218', 
       <div className="rtabs">
         {RUTAS.map((r) => (
           <button key={r.k} className="rt" aria-pressed={r.k === rk} style={{ '--c': r.c }} onClick={() => setRk(r.k)}>
-            <i /><span><b>Ruta {r.n}</b><span>{r.d}</span></span>
+            <i /><span><b>Ruta {r.n}</b><span>{r.d}</span>{r.fecha && <em className="rt-f">Próxima entrega: {r.fecha}</em>}</span>
           </button>
         ))}
         <p className="muted small">Entregas mensuales por encargo. ¿Tu zona no aparece? Escríbenos, o retira en el vivero.</p>

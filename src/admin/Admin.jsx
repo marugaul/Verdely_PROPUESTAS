@@ -6,6 +6,7 @@ import { useStore, set } from '../store';
 import { useTitle, CrvCredit } from '../components/shared';
 import './admin.css';
 import Marketing from './Marketing';
+import Contenido from './Contenido';
 
 // Acceso al panel: los correos (ADMIN_EMAILS) y la clave (ADMIN_PASSWORD) vienen de
 // variables de GitHub / Cloudflare; aquí solo llegan sus huellas SHA-256 (ver vite.config.js).
@@ -301,7 +302,7 @@ export default function Admin() {
   const out = async () => { if (server) await api('logout', {}); setAcct(null); set(() => ({ auth: false })); };
   if (server === null) return <div className="ad-login" />;
   if (!auth) return <Login server={server} onIn={onIn} />;
-  const L = [['', 'Resumen', '▦'], ['pedidos', 'Pedidos', '🧾'], ['catalogo', 'Catálogo', '🌳'], ['redes', 'Redes y campañas', '📣'], ['cuenta', 'Mi cuenta', '🔒']];
+  const L = [['', 'Resumen', '▦'], ['pedidos', 'Pedidos', '🧾'], ['catalogo', 'Catálogo', '🌳'], ['redes', 'Redes y campañas', '📣'], ['sitio', 'Rutas y banner', '🚚'], ['cuenta', 'Mi cuenta', '🔒']];
   return (
     <div className={`ad ${menu ? 'open' : ''}`}>
       <aside className="ad-side">
@@ -323,6 +324,7 @@ export default function Admin() {
           <Route path="pedidos" element={<Pedidos />} />
           <Route path="catalogo" element={<Catalogo />} />
           <Route path="redes" element={<Marketing />} />
+          <Route path="sitio" element={<Contenido />} />
           <Route path="cuenta" element={<Cuenta acct={acct} server={server} />} />
         </Routes>
       </main>

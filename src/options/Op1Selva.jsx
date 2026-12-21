@@ -5,6 +5,7 @@ import { Reveal, Parallax, Logo, Catalog, CartButton, RoutesMap, Faq, ContactCar
 import O1Pedido from './O1Pedido';
 import O1Nosotros from './O1Nosotros';
 import Ico from './O1Icons';
+import { useContent } from '../content';
 import './op1.css';
 
 const QS = [
@@ -20,6 +21,8 @@ const pick = (a) => {
 
 export default function Op1() {
   useTitle('Vivero Verdely · Frutales injertados');
+  const content = useContent();
+  const banner = content.banner.length ? content.banner : ARBOLES.map((a) => a.n);
   const [step, setStep] = useState(0);
   const [ans, setAns] = useState({});
   const [open, setOpen] = useState(null);
@@ -53,7 +56,7 @@ export default function Op1() {
         </div>
       </Parallax>
 
-      <div className="o1-mq" aria-hidden="true"><div>{[...ARBOLES, ...ARBOLES].map((a, i) => <span key={i}>{a.n} ✦</span>)}</div></div>
+      <div className="o1-mq" aria-hidden="true"><div>{[...banner, ...banner].map((t, i) => <span key={i}>{t} ✦</span>)}</div></div>
 
       <O1Nosotros />
 

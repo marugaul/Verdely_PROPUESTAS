@@ -5,7 +5,7 @@
 //   ADMIN_PASSWORD (secreto)  clave inicial de todos los administradores
 //   BREVO_API_KEY  (secreto, opcional) envía el código por correo; sin ella el código se muestra en pantalla (modo demo)
 //   MAIL_FROM      (variable, opcional) remitente verificado en Brevo
-//   KV binding "PANEL" → espacio KV donde se guardan códigos, sesiones y claves cambiadas
+//   KV binding "PANEL" → espacio KV donde se guardan códigos, sesiones, claves cambiadas y el contenido editable (rutas y banner)
 const OTP_TTL = 600, OTP_TRIES = 5, SESSION_TTL = 43200, COOL = 60, FAIL_MAX = 10;
 const enc = new TextEncoder();
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
@@ -48,6 +48,23 @@ export async function onRequest({ request: req, env, params }) {
   if (!env.PANEL) return J({ server: false }, 501);
   const body = req.method === 'POST' ? await req.json().catch(() => ({})) : {};
   const admins = list(env.ADMIN_EMAILS), editable = list(env.ADMIN_CAN_CHANGE);
+
+  if (route === 'content' && req.method === 'GET') {
+    return J({ server: true, content: await env.PANEL.get('content', 'json') });
+  }
+
+  if (route === 'content' && req.method === 'POST') {
+    if (!(await session(req, env))) return J({ error: 'Tu sesión venció. Entra de nuevo.' }, 401);
+    const str = (v, n) => String(v ?? '').trim().slice(0, n);
+    const rutas = Array.isArray(body.rutas) ? body.rutas.slice(0, 12).map((r) => ({
+      k: str(r.k, 40) || rand(4), n: str(r.n, 40) || 'Ruta', c: /^#[0-9a-f]{6}$/i.test(r.c) ? r.c : '#2f9e55',
+      d: str(r.d, 160), fecha: str(r.fecha, 60), activa: r.activa !== false,
+    })) : [];
+    const banner = Array.isArray(body.banner) ? body.banner.map((t) => str(t, 80)).filter(Boolean).slice(0, 60) : [];
+    if (!rutas.some((r) => r.activa)) return J({ error: 'Deja al menos una ruta activa.' }, 400);
+    await env.PANEL.put('content', JSON.stringify({ rutas, banner, at: Date.now() }));
+    return J({ ok: true });
+  }
 
   if (route === 'me' && req.method === 'GET') {
     const s = await session(req, env);
