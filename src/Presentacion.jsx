@@ -84,7 +84,7 @@ export default function Presentacion() {
           <span className="pr-num" style={{ background: '#f7c531', color: '#0d2b1c' }}>Incluido en todas</span>
           <h2>Panel administrativo</h2>
           <p>Un panel privado para Verdely: estadísticas de visitas y clics a WhatsApp, pedidos que llegan desde la web, catálogo (mostrar u ocultar árboles) y conexión con sus redes sociales.</p>
-          <p className="pr-cred">Usuario de prueba: <b>verdely</b> · Clave: <b>demo2026</b></p>
+          <p className="pr-cred">Entrada con correo de administrador y código de un solo uso.</p>
           <Link to="/admin" className="pr-btn">Entrar al panel →</Link>
         </div>
         <Link to="/admin" className="pr-amock" aria-label="Entrar al panel administrativo">

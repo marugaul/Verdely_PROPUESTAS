@@ -5,7 +5,14 @@ Sitio de Vivero Verdely (frutales injertados, Tres Ríos de Volcán, Buenos Aire
 Las otras propuestas (`src/Presentacion.jsx`, `src/options/Op2`–`Op5`) siguen en el código por si se ocupan, pero no están enlazadas en `src/main.jsx`.
 
 - **Ver en línea:** https://viveroverdely.com (Cloudflare Pages) · https://marugaul.github.io/Verdely_PROPUESTAS/ (GitHub Pages)
-- Panel: `#/admin` · usuario `verdely` · clave `demo2026` (solo demostración, datos de ejemplo)
+- Panel: enlace "Panel administrativo" en el pie, o `#/admin`. Entrada con correo de administrador + clave + código de un solo uso.
+  - **viveroverdely.com (Cloudflare Pages)** usa el servidor de `functions/api/`. Configuración en Cloudflare Pages → Settings → Variables and Secrets:
+    - `ADMIN_EMAILS` (variable): correos con acceso, separados por coma.
+    - `ADMIN_CAN_CHANGE` (variable): correos que pueden cambiar su propia clave desde "Mi cuenta". Los demás quedan con clave fija.
+    - `ADMIN_PASSWORD` (secreto): clave inicial. Cuando alguien la cambia desde el panel, se guarda cifrada (PBKDF2) en KV.
+    - `BREVO_API_KEY` (secreto, opcional) y `MAIL_FROM`: envían el código por correo. Sin la llave, el código se muestra en pantalla (modo demo).
+    - Binding KV `PANEL` (Settings → Bindings): códigos, sesiones y claves cambiadas.
+  - **GitHub Pages** no tiene servidor: el panel funciona en modo demo con `ADMIN_EMAILS` (variable) y `ADMIN_PASSWORD` (secreto) de GitHub → Settings → Secrets and variables → Actions. Al sitio solo llegan huellas SHA-256.
 
 ## Tecnología
 React 19 · Vite 8 · React Router 7 · Motion 12. Rutas con `HashRouter` y `base: './'`, así el `dist/` funciona igual en GitHub Pages y en cPanel (subir el contenido de `dist/` a `public_html`).

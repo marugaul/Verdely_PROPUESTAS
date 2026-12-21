@@ -85,6 +85,13 @@
 .ad-lf h1{margin:0;font-size:26px}
 .ad-lf label{display:grid;gap:6px;text-align:left;font-weight:600;font-size:14px}
 .ad-lf input{font:inherit;font-size:16px;border:1.5px solid #e2e8f0;border-radius:12px;padding:12px;min-height:48px}
+.ad-step{display:grid;gap:14px}
+.ad-sub{margin:0;color:#475569;font-size:15px;line-height:1.5}
+.ad-otp{text-align:center;letter-spacing:.5em;font-size:24px!important;font-weight:700;padding-left:calc(12px + .5em)!important}
+.ad-otpl{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px}
+.ad-otpl .link{background:none;border:0;padding:8px 0;font:inherit;cursor:pointer}
+.ad-otpl .link:disabled{opacity:.5;cursor:default}
+.ad-btn:disabled{opacity:.55;cursor:default}
 .ad-err{color:#b91c1c;margin:0;font-size:14px}
 .ad-demo{background:#fff7d6;color:#8a6a00;border-radius:12px;padding:10px;margin:0;font-size:14px}
 @media(max-width:1100px){.ad-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ad-grid2{grid-template-columns:minmax(0,1fr)}}
@@ -92,3 +99,10 @@
 @media(max-width:480px){.ad-kpis{grid-template-columns:minmax(0,1fr)}}
 .ad-crv{justify-self:center;box-shadow:none;border:1px solid #e2e8f0}
 .ad-sf .crv{justify-self:start;font-size:11px}
+
+.ad-acct{max-width:560px}
+.ad-note{background:#f1f5f9;border-radius:12px;padding:14px;margin:8px 0 0;color:#334155}
+.ad-pw{display:grid;gap:14px;margin-top:8px}
+.ad-pw label{display:grid;gap:6px;font-weight:600;font-size:14px}
+.ad-pw input{font:inherit;font-size:16px;border:1.5px solid #e2e8f0;border-radius:12px;padding:12px;min-height:48px}
+.ad-ok{color:#15803d;margin:0;font-size:14px}

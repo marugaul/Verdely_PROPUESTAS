@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, NavLink, Route, Routes, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { ARBOLES, CATS, RUTAS, LOGO, CONTACTO } from '../data';
@@ -7,7 +7,21 @@ import { useTitle, CrvCredit } from '../components/shared';
 import './admin.css';
 import Marketing from './Marketing';
 
-const USER = 'verdely', PASS = 'demo2026';
+// Acceso al panel: los correos (ADMIN_EMAILS) y la clave (ADMIN_PASSWORD) vienen de
+// variables de GitHub / Cloudflare; aquí solo llegan sus huellas SHA-256 (ver vite.config.js).
+// En el sitio real esto se valida en el servidor y el código se envía por correo (Brevo).
+/* global __ADMIN_MAILS__, __ADMIN_PASS__ */
+const MAILS = __ADMIN_MAILS__, PASS_H = __ADMIN_PASS__;
+const sha = async (s) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('verdely-panel-v1:' + s)))].map((x) => x.toString(16).padStart(2, '0')).join('');
+const OTP_MIN = 10, OTP_TRIES = 5, RESEND_S = 60;
+const newCode = () => String(Math.floor(100000 + Math.random() * 900000));
+// Llamadas al servidor (Cloudflare Pages Functions, carpeta functions/). En GitHub Pages no existe y el panel queda en modo demo.
+const api = async (path, body) => {
+  const r = await fetch('api/' + path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin' } : { credentials: 'same-origin' });
+  const d = await r.json().catch(() => ({}));
+  return { ok: r.ok, ...d };
+};
+const mask = (m) => m.replace(/^(.)(.*)(@.*)$/, (_, a, b, c) => a + '•'.repeat(Math.min(b.length, 6)) + c);
 
 /* ---------- Datos de demostración (deterministas) ---------- */
 const rnd = (s) => () => ((s = (s * 9301 + 49297) % 233280) / 233280);
@@ -153,25 +167,118 @@ function Catalogo() {
   );
 }
 
-function Login() {
+function Login({ server, onIn }) {
   const nav = useNavigate();
-  const [u, setU] = useState('');
-  const [p, setP] = useState('');
+  const [step, setStep] = useState('mail');
+  const [mail, setMail] = useState('');
+  const [pw, setPw] = useState('');
+  const [otp, setOtp] = useState(null); // demo local: { code, exp, tries } · servidor: { demo? }
+  const [code, setCode] = useState('');
   const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [wait, setWait] = useState(0);
+  useEffect(() => { if (!wait) return; const t = setTimeout(() => setWait(wait - 1), 1000); return () => clearTimeout(t); }, [wait]);
+  const askPw = server || !!PASS_H;
+
+  const send = async (m = mail) => {
+    setErr(''); setCode('');
+    if (server) {
+      setBusy(true); const r = await api('login', { email: m, password: pw }); setBusy(false);
+      if (!r.ok) { setErr(r.error || 'No se pudo enviar el código.'); return false; }
+      setOtp({ demo: r.demo || null });
+    } else setOtp({ code: newCode(), exp: Date.now() + OTP_MIN * 60000, tries: 0 });
+    setWait(RESEND_S); setStep('code'); return true;
+  };
+  const askCode = async (e) => {
+    e.preventDefault();
+    const m = mail.trim().toLowerCase();
+    if (!/^\S+@\S+\.\S+$/.test(m)) return setErr('Escribe un correo válido.');
+    if (askPw && !pw) return setErr('Escribe tu clave.');
+    if (!server) {
+      const okMail = MAILS.includes(await sha(m));
+      const okPw = !PASS_H || (await sha(pw)) === PASS_H;
+      if (!okMail || !okPw) return setErr(PASS_H ? 'Correo o clave incorrectos.' : 'Ese correo no tiene acceso al panel.');
+    }
+    setMail(m); send(m);
+  };
+  const check = async (e) => {
+    e.preventDefault();
+    if (server) {
+      setBusy(true); const r = await api('verify', { email: mail, code }); setBusy(false);
+      if (!r.ok) return setErr(r.error || 'Código incorrecto.');
+      setPw(''); onIn({ email: r.email, canChange: r.canChange }); nav('/admin'); return;
+    }
+    if (Date.now() > otp.exp) return setErr('El código venció. Pide uno nuevo.');
+    if (otp.tries >= OTP_TRIES) return setErr('Demasiados intentos. Pide un código nuevo.');
+    if (code === otp.code) { setPw(''); onIn({ email: mail, canChange: false }); nav('/admin'); return; }
+    const left = OTP_TRIES - otp.tries - 1;
+    setOtp({ ...otp, tries: otp.tries + 1 });
+    setErr(left > 0 ? `Código incorrecto. Te quedan ${left} intento${left === 1 ? '' : 's'}.` : 'Demasiados intentos. Pide un código nuevo.');
+  };
+  const shown = server ? otp?.demo : otp?.code;
+
   return (
     <div className="ad-login">
-      <motion.form className="ad-lf" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }}
-        onSubmit={(e) => { e.preventDefault(); if (u.trim().toLowerCase() === USER && p === PASS) { set(() => ({ auth: true })); nav('/admin'); } else setErr('Usuario o clave incorrectos. Usa los datos de prueba de abajo.'); }}>
+      <motion.form className="ad-lf" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} onSubmit={step === 'mail' ? askCode : check}>
         <img src={LOGO} alt="Vivero Verdely" />
-        <h1>Panel Verdely</h1>
-        <label>Usuario<input value={u} onChange={(e) => setU(e.target.value)} autoComplete="username" /></label>
-        <label>Clave<input type="password" value={p} onChange={(e) => setP(e.target.value)} autoComplete="current-password" /></label>
-        {err && <p className="ad-err">{err}</p>}
-        <button className="ad-btn" type="submit">Entrar</button>
-        <p className="ad-demo">Demostración · usuario <b>verdely</b> · clave <b>demo2026</b></p>
+        <h1>Panel administrativo</h1>
+        <AnimatePresence mode="wait">
+          {step === 'mail' ? (
+            <motion.div key="m" className="ad-step" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
+              <p className="ad-sub">Entra con el correo del administrador{askPw ? ' y tu clave' : ''}. Luego te enviamos un código de un solo uso.</p>
+              <label>Correo del administrador<input type="email" value={mail} onChange={(e) => { setMail(e.target.value); setErr(''); }} autoComplete="email" placeholder="nombre@correo.com" autoFocus /></label>
+              {askPw && <label>Clave<input type="password" value={pw} onChange={(e) => { setPw(e.target.value); setErr(''); }} autoComplete="current-password" /></label>}
+              {err && <p className="ad-err">{err}</p>}
+              <button className="ad-btn" type="submit" disabled={busy}>{busy ? 'Enviando…' : 'Enviarme el código'}</button>
+            </motion.div>
+          ) : (
+            <motion.div key="c" className="ad-step" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
+              <p className="ad-sub">Enviamos un código de 6 dígitos a <b>{mask(mail)}</b>. Vence en {OTP_MIN} minutos.</p>
+              <label>Código<input className="ad-otp" value={code} onChange={(e) => { setCode(e.target.value.replace(/\D/g, '').slice(0, 6)); setErr(''); }} inputMode="numeric" autoComplete="one-time-code" placeholder="••••••" autoFocus /></label>
+              {err && <p className="ad-err">{err}</p>}
+              <button className="ad-btn" type="submit" disabled={code.length !== 6 || busy}>{busy ? 'Revisando…' : 'Entrar'}</button>
+              <div className="ad-otpl">
+                <button type="button" className="link" disabled={wait > 0 || busy} onClick={() => send()}>{wait > 0 ? `Reenviar código en ${wait} s` : 'Reenviar código'}</button>
+                <button type="button" className="link" onClick={() => { setStep('mail'); setErr(''); }}>Cambiar correo</button>
+              </div>
+              {shown && <p className="ad-demo">Demostración · mientras no esté conectado el envío por correo, el código se muestra aquí: <b>{shown}</b></p>}
+            </motion.div>
+          )}
+        </AnimatePresence>
         <Link to="/" className="link">← Volver al sitio</Link>
         <CrvCredit className="ad-crv" />
       </motion.form>
+    </div>
+  );
+}
+
+function Cuenta({ acct, server }) {
+  const [f, setF] = useState({ current: '', new: '', rep: '' });
+  const [msg, setMsg] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const save = async (e) => {
+    e.preventDefault();
+    if (f.new.length < 8) return setMsg({ bad: true, t: 'La clave nueva debe tener al menos 8 caracteres.' });
+    if (f.new !== f.rep) return setMsg({ bad: true, t: 'Las claves nuevas no coinciden.' });
+    setBusy(true); const r = await api('password', { current: f.current, new: f.new }); setBusy(false);
+    if (!r.ok) return setMsg({ bad: true, t: r.error || 'No se pudo cambiar la clave.' });
+    setF({ current: '', new: '', rep: '' }); setMsg({ bad: false, t: 'Listo, tu clave quedó cambiada. Úsala la próxima vez que entres.' });
+  };
+  const ch = (k) => (e) => { setF({ ...f, [k]: e.target.value }); setMsg(null); };
+  return (
+    <div className="ad-card ad-acct">
+      <div className="ad-ch"><h3>Mi cuenta</h3><span>Entraste como <b>{acct?.email || 'administrador'}</b></span></div>
+      {!server ? <p className="ad-note">Cambiar la clave funciona en viveroverdely.com, donde el panel guarda la clave cifrada en el servidor.</p>
+        : !acct?.canChange ? <p className="ad-note">La clave de esta cuenta es fija y no se cambia desde el panel.</p>
+        : (
+          <form className="ad-pw" onSubmit={save}>
+            <label>Clave actual<input type="password" value={f.current} onChange={ch('current')} autoComplete="current-password" required /></label>
+            <label>Clave nueva<input type="password" value={f.new} onChange={ch('new')} autoComplete="new-password" minLength={8} required /></label>
+            <label>Repite la clave nueva<input type="password" value={f.rep} onChange={ch('rep')} autoComplete="new-password" minLength={8} required /></label>
+            {msg && <p className={msg.bad ? 'ad-err' : 'ad-ok'}>{msg.t}</p>}
+            <button className="ad-btn" type="submit" disabled={busy}>{busy ? 'Guardando…' : 'Cambiar clave'}</button>
+          </form>
+        )}
     </div>
   );
 }
@@ -182,8 +289,19 @@ export default function Admin() {
   const [menu, setMenu] = useState(false);
   const nuevos = useStore((s) => s.orders.length);
   const today = useMemo(() => new Date().toLocaleDateString('es-CR', { weekday: 'long', day: 'numeric', month: 'long' }), []);
-  if (!auth) return <Login />;
-  const L = [['', 'Resumen', '▦'], ['pedidos', 'Pedidos', '🧾'], ['catalogo', 'Catálogo', '🌳'], ['redes', 'Redes y campañas', '📣']];
+  const [server, setServer] = useState(null); // null = revisando
+  const [acct, setAcct] = useState(null);
+  useEffect(() => {
+    api('me').then((r) => {
+      if (r.server) { setServer(true); setAcct(r.email ? { email: r.email, canChange: r.canChange } : null); set(() => ({ auth: !!r.email })); }
+      else setServer(false);
+    }).catch(() => setServer(false));
+  }, []);
+  const onIn = (a) => { setAcct(a); set(() => ({ auth: true })); };
+  const out = async () => { if (server) await api('logout', {}); setAcct(null); set(() => ({ auth: false })); };
+  if (server === null) return <div className="ad-login" />;
+  if (!auth) return <Login server={server} onIn={onIn} />;
+  const L = [['', 'Resumen', '▦'], ['pedidos', 'Pedidos', '🧾'], ['catalogo', 'Catálogo', '🌳'], ['redes', 'Redes y campañas', '📣'], ['cuenta', 'Mi cuenta', '🔒']];
   return (
     <div className={`ad ${menu ? 'open' : ''}`}>
       <aside className="ad-side">
@@ -191,7 +309,7 @@ export default function Admin() {
         <nav>{L.map(([p, n, ic]) => <NavLink key={n} end to={'/admin' + (p ? '/' + p : '')} onClick={() => setMenu(false)}><span>{ic}</span>{n}{p === 'pedidos' && nuevos > 0 && <em>{nuevos}</em>}</NavLink>)}</nav>
         <div className="ad-sf">
           <Link to="/">← Ver el sitio</Link>
-          <button onClick={() => set(() => ({ auth: false }))}>Cerrar sesión</button>
+          <button onClick={out}>Cerrar sesión</button>
         </div>
       </aside>
       <main className="ad-main">
@@ -205,6 +323,7 @@ export default function Admin() {
           <Route path="pedidos" element={<Pedidos />} />
           <Route path="catalogo" element={<Catalogo />} />
           <Route path="redes" element={<Marketing />} />
+          <Route path="cuenta" element={<Cuenta acct={acct} server={server} />} />
         </Routes>
       </main>
     </div>
