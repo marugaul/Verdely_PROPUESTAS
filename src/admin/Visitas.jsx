@@ -69,3 +69,58 @@ export default function Visitas({ server }) {
     </>
   );
 }
+
+/* Resumen con datos reales (viveroverdely.com): visitas, WhatsApp, pedidos, árboles más vistos y pedidos por ruta. */
+export function ResumenReal({ ARBOLES, rutas }) {
+  const [s, setS] = useState(null);
+  const [orders, setOrders] = useState([]);
+  const [err, setErr] = useState('');
+  useEffect(() => {
+    Promise.all([
+      fetch('api/stats?d=30', { credentials: 'same-origin' }).then((r) => r.json().then((j) => (r.ok ? j : Promise.reject(new Error(j.error || 'Error'))))),
+      fetch('api/orders', { credentials: 'same-origin' }).then((r) => r.json()).catch(() => ({ orders: [] })),
+    ]).then(([st, o]) => { setS(st); setOrders(o.orders || []); }).catch((e) => setErr(e.message));
+  }, []);
+  if (err) return <div className="ad-card"><p className="ad-err">{err}</p></div>;
+  if (!s) return <div className="ad-card"><p className="ad-note">Cargando…</p></div>;
+  const map = Object.fromEntries(s.porDia.map((x) => [x.day, x]));
+  const days = Array.from({ length: 30 }, (_, i) => {
+    const k = new Date(Date.now() - 6 * 3600e3 - (29 - i) * 864e5).toISOString().slice(0, 10), x = map[k] || {};
+    return { d: new Date(k + 'T12:00:00'), v: x.v || 0, wa: x.wa || 0 };
+  });
+  const tot = (k) => days.reduce((a, x) => a + x[k], 0);
+  const views = tot('v');
+  const desde = Date.now() - 30 * 864e5;
+  const o30 = orders.filter((o) => o.ts >= desde);
+  const nuevos = orders.filter((o) => o.estado === 'Nuevo').length;
+  const KP = [['Visitas (30 días)', fmt(views), '#2f9e55'], ['Clics a WhatsApp', fmt(tot('wa')), '#25d366'], ['Pedidos (30 días)', fmt(o30.length), '#f59e0b'], ['Pedidos por atender', fmt(nuevos), '#e2283a']];
+  const fuentes = s.fuentes.map((x) => [x.k, views ? Math.round((x.n / views) * 100) : 0, COL[x.k] || '#cbd5e1']);
+  const vistos = s.arboles.map((x) => ({ a: ARBOLES.find((t) => t.n === x.k), n: x.n, k: x.k }));
+  const porRuta = rutas.map((r) => ({ ...r, v: orders.filter((o) => (o.ruta || '').includes(r.n)).reduce((a, o) => a + (o.total || 0), 0) }));
+  const maxV = Math.max(1, ...vistos.map((x) => x.n)), maxR = Math.max(1, ...porRuta.map((x) => x.v));
+  return (
+    <>
+      <div className="ad-kpis">{KP.map(([l, v, c], i) => (
+        <motion.div key={l} className="ad-kpi" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}>
+          <span>{l}</span><b>{v}</b><em style={{ color: c }}>Datos reales del sitio</em>
+        </motion.div>
+      ))}</div>
+      <div className="ad-grid2">
+        <div className="ad-card"><div className="ad-ch"><h3>Visitas al sitio</h3><span>Últimos 30 días</span></div><Area data={days} /></div>
+        <div className="ad-card"><div className="ad-ch"><h3>¿De dónde llegan?</h3></div>{fuentes.length ? <Donut data={fuentes} /> : <p className="ad-note">Todavía no hay visitas registradas.</p>}</div>
+      </div>
+      <div className="ad-grid2">
+        <div className="ad-card"><div className="ad-ch"><h3>Árboles más vistos</h3><span>Veces que abrieron la ficha</span></div>
+          {vistos.length ? <div className="ad-bars">{vistos.map((x, i) => (
+            <div key={x.k} className="ad-bar">{x.a ? <img src={x.a.foto} alt="" /> : <span />}<span>{x.k}</span><div><motion.i style={{ background: x.a?.c || '#2f9e55' }} initial={{ width: 0 }} animate={{ width: `${(x.n / maxV) * 100}%` }} transition={{ delay: i * 0.05 }} /></div><b>{fmt(x.n)}</b></div>
+          ))}</div> : <p className="ad-note">Aparecen cuando la gente abra las fichas de los árboles.</p>}
+        </div>
+        <div className="ad-card"><div className="ad-ch"><h3>Árboles pedidos por ruta</h3></div>
+          <div className="ad-bars">{porRuta.map((x, i) => (
+            <div key={x.k} className="ad-bar"><i className="dot" style={{ background: x.c }} /><span>Ruta {x.n}</span><div><motion.i style={{ background: x.c }} initial={{ width: 0 }} animate={{ width: `${(x.v / maxR) * 100}%` }} transition={{ delay: i * 0.05 }} /></div><b>{fmt(x.v)}</b></div>
+          ))}</div>
+        </div>
+      </div>
+    </>
+  );
+}

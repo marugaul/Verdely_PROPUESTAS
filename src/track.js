@@ -17,3 +17,7 @@ export function startTracking() {
   }, true);
 }
 export const trackOrder = () => send('order');
+export const trackTree = (n) => send('tree', { p: n });
+export const postOrder = (o) => {
+  try { fetch('api/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o), keepalive: true }).catch(() => {}); } catch { /* nada */ }
+};

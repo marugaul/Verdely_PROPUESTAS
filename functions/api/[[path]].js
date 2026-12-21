@@ -66,12 +66,14 @@ export async function onRequest({ request: req, env, params }) {
   const route = (params.path || []).join('/');
   if (!env.PANEL) return J({ server: false }, 501);
 
+  const body = req.method === 'POST' ? await req.json().catch(() => ({})) : {};
+
   if (route === 'hit' && req.method === 'POST') {
     if (!env.DB) return J({ ok: false }, 501);
     const ua = req.headers.get('user-agent') || '';
     if (BOT.test(ua)) return J({ ok: true });
-    const b = await req.json().catch(() => ({}));
-    const t = ['view', 'wa', 'order'].includes(b.t) ? b.t : 'view';
+    const b = body;
+    const t = ['view', 'wa', 'order', 'tree'].includes(b.t) ? b.t : 'view';
     const now = Date.now(), day = crDay(now);
     const ip = req.headers.get('cf-connecting-ip') || '';
     const vid = (await sha(ip + '|' + ua + '|' + day + '|' + (env.ADMIN_PASSWORD || 'v'))).slice(0, 16); // anónimo, cambia cada día
@@ -88,16 +90,43 @@ export async function onRequest({ request: req, env, params }) {
     const days = Math.min(90, Math.max(7, Number(new URL(req.url).searchParams.get('d')) || 30));
     const from = crDay(Date.now() - (days - 1) * 86400e3);
     const q = (sql) => env.DB.prepare(sql).bind(from).all().then((r) => r.results);
-    const [porDia, fuentes, paginas, equipos, paises] = await Promise.all([
+    const [porDia, fuentes, paginas, equipos, paises, arboles] = await Promise.all([
       q("SELECT day, SUM(t='view') AS v, COUNT(DISTINCT CASE WHEN t='view' THEN vid END) AS u, SUM(t='wa') AS wa, SUM(t='order') AS o FROM ev WHERE day >= ? GROUP BY day ORDER BY day"),
       q("SELECT src AS k, COUNT(*) AS n FROM ev WHERE day >= ? AND t='view' GROUP BY src ORDER BY n DESC"),
       q("SELECT p AS k, COUNT(*) AS n FROM ev WHERE day >= ? AND t='view' GROUP BY p ORDER BY n DESC LIMIT 8"),
       q("SELECT dev AS k, COUNT(*) AS n FROM ev WHERE day >= ? AND t='view' GROUP BY dev ORDER BY n DESC"),
       q("SELECT cc AS k, COUNT(*) AS n FROM ev WHERE day >= ? AND t='view' GROUP BY cc ORDER BY n DESC LIMIT 6"),
+      q("SELECT p AS k, COUNT(*) AS n FROM ev WHERE day >= ? AND t='tree' GROUP BY p ORDER BY n DESC LIMIT 8"),
     ]);
-    return J({ days, from, porDia, fuentes, paginas, equipos, paises });
+    return J({ days, from, porDia, fuentes, paginas, equipos, paises, arboles });
   }
-  const body = req.method === 'POST' ? await req.json().catch(() => ({})) : {};
+
+  // ---------- Pedidos (D1) ----------
+  if (route === 'order' && req.method === 'POST') {
+    if (!env.DB || BOT.test(req.headers.get('user-agent') || '')) return J({ ok: false }, 501);
+    const items = (Array.isArray(body.items) ? body.items : []).slice(0, 40)
+      .map((x) => ({ id: Number(x.id) || 0, n: String(x.n || '').slice(0, 60), q: Math.max(1, Math.min(500, Number(x.q) || 1)), a: Math.max(0, Math.min(1000000, Math.round(Number(x.a)) || 0)) }))
+      .filter((x) => x.n);
+    if (!items.length) return J({ error: 'Pedido vacío.' }, 400);
+    const total = items.reduce((a, x) => a + x.q, 0);
+    await env.DB.prepare('INSERT INTO orders (ts, nombre, ruta, items, total, estado) VALUES (?, ?, ?, ?, ?, ?)')
+      .bind(Date.now(), String(body.nombre || 'Cliente web').trim().slice(0, 60), String(body.ruta || '').slice(0, 60), JSON.stringify(items), total, 'Nuevo').run();
+    return J({ ok: true });
+  }
+
+  if (route === 'orders' && req.method === 'GET') {
+    if (!(await session(req, env))) return J({ error: 'Tu sesión venció. Entra de nuevo.' }, 401);
+    const { results } = await env.DB.prepare('SELECT id, ts, nombre, ruta, items, total, estado FROM orders ORDER BY ts DESC LIMIT 300').all();
+    return J({ orders: results.map((o) => ({ ...o, items: JSON.parse(o.items || '[]') })) });
+  }
+
+  if (route === 'orders/estado' && req.method === 'POST') {
+    if (!(await session(req, env))) return J({ error: 'Tu sesión venció. Entra de nuevo.' }, 401);
+    const est = ['Nuevo', 'Confirmado', 'Adelanto pagado', 'Entregado', 'Cancelado'];
+    if (!est.includes(body.estado)) return J({ error: 'Estado no válido.' }, 400);
+    await env.DB.prepare('UPDATE orders SET estado = ? WHERE id = ?').bind(body.estado, Number(body.id) || 0).run();
+    return J({ ok: true });
+  }
   const admins = list(env.ADMIN_EMAILS), editable = list(env.ADMIN_CAN_CHANGE);
 
   if (route === 'content' && req.method === 'GET') {
@@ -112,8 +141,13 @@ export async function onRequest({ request: req, env, params }) {
       d: str(r.d, 160), fecha: str(r.fecha, 60), activa: r.activa !== false,
     })) : [];
     const banner = Array.isArray(body.banner) ? body.banner.map((t) => str(t, 80)).filter(Boolean).slice(0, 60) : [];
+    const hidden = Array.isArray(body.hidden) ? body.hidden.map(Number).filter((n) => n > 0).slice(0, 200) : [];
+    const monto = (v, d) => { const n = Math.round(Number(v)); return Number.isFinite(n) && n >= 0 ? Math.min(n, 1000000) : d; };
+    const adelanto = monto(body.adelanto, 1000);
+    const adel = Object.fromEntries(Object.entries(body.adel && typeof body.adel === 'object' ? body.adel : {})
+      .filter(([id, v]) => Number(id) > 0 && v !== '' && v != null).slice(0, 300).map(([id, v]) => [String(Number(id)), monto(v, 0)]));
     if (!rutas.some((r) => r.activa)) return J({ error: 'Deja al menos una ruta activa.' }, 400);
-    await env.PANEL.put('content', JSON.stringify({ rutas, banner, at: Date.now() }));
+    await env.PANEL.put('content', JSON.stringify({ rutas, banner, hidden, adelanto, adel, at: Date.now() }));
     return J({ ok: true });
   }
 

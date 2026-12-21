@@ -8,6 +8,9 @@ const MAX = { rutas: 12, banner: 60 };
 export const DEF = {
   rutas: RUTAS.map(({ k, n, c, d }) => ({ k, n, c, d, fecha: '', activa: true })),
   banner: ARBOLES.map((a) => a.n),
+  hidden: [],
+  adelanto: 1000, // adelanto general por árbol (₡)
+  adel: {}, // adelanto propio de un árbol: { id: monto }
 };
 const listeners = new Set();
 let state = (() => { try { return { ...DEF, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return DEF; } })();
@@ -21,7 +24,11 @@ export const clean = (c) => ({
     fecha: String(r.fecha || '').trim().slice(0, 60), activa: r.activa !== false,
   })),
   banner: (c.banner || []).map((t) => String(t).trim().slice(0, 80)).filter(Boolean).slice(0, MAX.banner),
+  hidden: (c.hidden || []).map(Number).filter((n) => n > 0),
+  adelanto: monto(c.adelanto, 1000),
+  adel: Object.fromEntries(Object.entries(c.adel || {}).filter(([id, v]) => Number(id) > 0 && v !== '' && v != null).map(([id, v]) => [id, monto(v, 0)]).slice(0, 300)),
 });
+const monto = (v, d) => { const n = Math.round(Number(v)); return Number.isFinite(n) && n >= 0 ? Math.min(n, 1000000) : d; };
 
 fetch('api/content', { credentials: 'same-origin' }).then((r) => r.json()).then((d) => {
   if (!d.server) return;
@@ -38,7 +45,7 @@ export const useRutas = () => {
 };
 export const isServer = () => server;
 export async function saveContent(c) {
-  const v = clean(c);
+  const v = clean({ ...state, ...c });
   if (server) {
     const r = await fetch('api/content', { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(v) });
     const d = await r.json().catch(() => ({}));
@@ -49,3 +56,11 @@ export async function saveContent(c) {
   state = { ...DEF, ...v }; emit();
   return { ok: true };
 }
+
+/** Árboles apagados en el panel: del servidor en viveroverdely.com, de este navegador en la demo. */
+export const useHidden = () => useContent().hidden;
+
+/** Adelanto de un árbol: el propio si Verdely lo puso en el panel, si no el general. */
+export const adelantoDe = (c, id) => (c.adel?.[id] ?? c.adelanto ?? 1000);
+export const useAdelanto = () => { const c = useContent(); return (id) => adelantoDe(c, id); };
+export const colones = (n) => '₡' + Number(n || 0).toLocaleString('es-CR');

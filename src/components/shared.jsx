@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence, useScroll, useTransform } from 'motion/react';
 import { ARBOLES, CATS, CONTACTO, FAQ, wa, byId, LOGO, img } from '../data';
-import { useRutas } from '../content';
+import { useRutas, useHidden, useAdelanto, colones } from '../content';
+import { trackTree } from '../track';
 import { useStore, addToCart, clearCart, saveOrder, set } from '../store';
 
 /* ---------- Animación al aparecer ---------- */
@@ -41,7 +42,7 @@ export function Logo({ size = 44, text = true }) {
 
 /* ---------- Catálogo ---------- */
 export function Catalog({ variant = 'grid', initialCat = 'todas', showSearch = true, limit }) {
-  const hidden = useStore((s) => s.hidden);
+  const hidden = useHidden();
   const [cat, setCat] = useState(initialCat);
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(null);
@@ -85,6 +86,8 @@ export function Catalog({ variant = 'grid', initialCat = 'todas', showSearch = t
 
 export function ProductModal({ a, onClose }) {
   const qty = useStore((s) => (a ? s.cart[a.id] || 0 : 0));
+  const adel = useAdelanto();
+  useEffect(() => { if (a) trackTree(a.n); }, [a]);
   useEffect(() => {
     if (!a) return;
     const k = (e) => e.key === 'Escape' && onClose();
@@ -103,7 +106,7 @@ export function ProductModal({ a, onClose }) {
               <small>{CATS.find((c) => c.k === a.cat).n} · árbol injertado</small>
               <h3>{a.n}</h3>
               <p>{a.d}</p>
-              <p className="muted">Precio y disponibilidad según la próxima entrega. Se aparta con ₡1.000 de adelanto.</p>
+              <p className="muted">Precio y disponibilidad según la próxima entrega. Se aparta con {colones(adel(a.id))} de adelanto.</p>
               <div className="row">
                 <div className="qty">
                   <button onClick={() => addToCart(a.id, -1)} aria-label="Quitar uno">−</button>
@@ -142,11 +145,13 @@ export function CartDrawer({ open, onClose }) {
   const [ruta, setRuta] = useState('');
   const [sent, setSent] = useState(false);
   const items = Object.entries(cart).map(([id, q]) => ({ a: byId(id), q })).filter((x) => x.a);
+  const adel = useAdelanto();
   const total = items.reduce((s, x) => s + x.q, 0);
+  const adelanto = items.reduce((s, x) => s + x.q * adel(x.a.id), 0);
   const r = ruta === 'vivero' ? { n: 'Retiro en el vivero', d: '' } : RUTAS.find((x) => x.k === ruta) || RUTAS[0] || { n: 'Retiro en el vivero', d: '' };
-  const msg = `Hola Vivero Verdely, soy ${nombre || '…'}. Quiero encargar: ${items.map((x) => `${x.q} ${x.a.n}`).join(', ')}. Ruta: ${r.n}${r.d ? ' (' + r.d + ')' : ''}.`;
+  const msg = `Hola Vivero Verdely, soy ${nombre || '…'}. Quiero encargar: ${items.map((x) => `${x.q} ${x.a.n}`).join(', ')}. Ruta: ${r.n}${r.d ? ' (' + r.d + ')' : ''}. Adelanto: ${colones(adelanto)}.`;
   const send = () => {
-    saveOrder({ nombre: nombre || 'Cliente web', ruta: r.n, items: items.map((x) => ({ id: x.a.id, n: x.a.n, q: x.q })), total });
+    saveOrder({ nombre: nombre || 'Cliente web', ruta: r.n, items: items.map((x) => ({ id: x.a.id, n: x.a.n, q: x.q, a: adel(x.a.id) })), total });
     setSent(true);
   };
   return (
@@ -171,7 +176,7 @@ export function CartDrawer({ open, onClose }) {
             </div>
             {!!items.length && (
               <div className="df">
-                <div className="dsum"><span>{total} árbol{total > 1 ? 'es' : ''}</span><b>Adelanto ₡{(total * 1000).toLocaleString('es-CR')}</b></div>
+                <div className="dsum"><span>{total} árbol{total > 1 ? 'es' : ''}</span><b>Adelanto {colones(adelanto)}</b></div>
                 <label>Tu nombre<input value={nombre} onChange={(e) => setNombre(e.target.value)} autoComplete="name" /></label>
                 <label>Entrega<select value={ruta === 'vivero' ? 'vivero' : r.k} onChange={(e) => setRuta(e.target.value)}>
                   {RUTAS.map((x) => <option key={x.k} value={x.k}>Ruta {x.n}: {x.d}{x.fecha ? ` · próxima: ${x.fecha}` : ''}</option>)}

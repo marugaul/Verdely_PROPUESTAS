@@ -74,7 +74,7 @@ export const LOGO = img('logo-round.png');
 
 export const FAQ = [
   ['¿Cómo encargo mis árboles?', 'Los pedidos se toman por WhatsApp al 7064 3193. Nos dices qué árboles quieres y en qué ruta te queda mejor.'],
-  ['¿Hay que dar adelanto?', 'Sí, ₡1.000 por árbol para apartar tu pedido. El resto se paga el día de la entrega.'],
+  ['¿Hay que dar adelanto?', 'Sí, un pequeño adelanto por cada árbol para apartar tu pedido (lo ves en cada árbol y en el resumen del pedido). El resto se paga el día de la entrega.'],
   ['¿A dónde entregan?', 'Rutas mensuales al GAM (Curridabat y Heredia), al Caribe (Guápiles, Guácimo, Siquirres y Limón centro) y a la zona sur. Pregúntanos por otras zonas, o retira en el vivero.'],
   ['¿Por qué un árbol injertado?', 'Conserva la variedad del árbol madre: mismo tamaño y sabor de fruta. Además suele producir antes que un árbol de semilla.'],
   ['¿También venden fruta?', 'En temporada vendemos mamón chino por cajas de 10 kg, por encargo.'],

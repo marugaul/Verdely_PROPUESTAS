@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { trackOrder } from './track';
+import { trackOrder, postOrder } from './track';
 
 // Pequeño store persistente (localStorage) para carrito, pedidos y estado del panel.
 const KEY = 'verdely-demo-v1';
@@ -31,5 +31,6 @@ export const clearCart = () => set(() => ({ cart: {} }));
 
 export const saveOrder = (o) => {
   trackOrder();
+  postOrder(o);
   set((s) => ({ orders: [{ id: Date.now(), fecha: new Date().toISOString(), estado: 'Nuevo', ...o }, ...s.orders].slice(0, 50) }));
 };

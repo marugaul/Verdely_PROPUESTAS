@@ -7,7 +7,8 @@ import { useTitle, CrvCredit } from '../components/shared';
 import './admin.css';
 import Marketing from './Marketing';
 import Contenido from './Contenido';
-import Visitas from './Visitas';
+import Visitas, { ResumenReal } from './Visitas';
+import { useContent, saveContent, isServer } from '../content';
 import { Area, Donut, fmt } from './charts';
 import Ico from '../options/O1Icons';
 
@@ -43,7 +44,7 @@ const SAMPLE = [
   { id: 3, fecha: new Date(Date.now() - 3 * 864e5).toISOString(), nombre: 'Finca Los Ríos', ruta: 'Zona sur', estado: 'Entregado', items: [{ n: 'Manga Tommy', q: 10 }], total: 10 },
   { id: 4, fecha: new Date(Date.now() - 5 * 864e5).toISOString(), nombre: 'Karla V.', ruta: 'GAM', estado: 'Entregado', items: [{ n: 'Jabuticaba', q: 1 }, { n: 'Carambola', q: 1 }], total: 2 },
 ];
-const ESTADOS = ['Nuevo', 'Confirmado', 'Adelanto pagado', 'Entregado'];
+const ESTADOS = ['Nuevo', 'Confirmado', 'Adelanto pagado', 'Entregado', 'Cancelado'];
 
 
 /* ---------- Vistas ---------- */
@@ -88,47 +89,91 @@ function Resumen() {
   );
 }
 
-function Pedidos() {
-  const orders = useStore((s) => s.orders);
+const adelOrden = (o) => o.items.reduce((s, x) => s + x.q * (x.a ?? 1000), 0);
+
+function Pedidos({ server }) {
+  const local = useStore((s) => s.orders);
+  const [real, setReal] = useState(null);
   const [est, setEst] = useState({});
-  const all = [...orders, ...SAMPLE];
+  const [err, setErr] = useState('');
+  useEffect(() => {
+    if (!server) return;
+    api('orders').then((r) => r.ok ? setReal(r.orders.map((o) => ({ ...o, fecha: new Date(o.ts).toISOString() }))) : setErr(r.error || 'No se pudieron cargar los pedidos.'));
+  }, [server]);
+  const cambiar = async (o, v) => {
+    setEst({ ...est, [o.id]: v });
+    if (server) { const r = await api('orders/estado', { id: o.id, estado: v }); if (!r.ok) { setErr(r.error || 'No se pudo cambiar el estado.'); setEst({ ...est }); } }
+  };
+  const all = server ? real || [] : [...local, ...SAMPLE];
   return (
     <div className="ad-card">
-      <div className="ad-ch"><h3>Pedidos</h3><span>Los pedidos hechos desde las opciones del sitio aparecen aquí arriba como “Nuevo”.</span></div>
-      <div className="ad-scroll"><table className="ad-t">
+      <div className="ad-ch"><h3>Pedidos</h3><span>{server ? 'Los pedidos que la gente arma en el sitio. Cambia el estado conforme avanzan.' : 'Los pedidos hechos desde las opciones del sitio aparecen aquí arriba como “Nuevo”.'}</span></div>
+      {err && <p className="ad-err">{err}</p>}
+      {server && real && !real.length && <p className="ad-note">Todavía no hay pedidos. Cuando alguien arme uno en el sitio y lo envíe por WhatsApp, aparece aquí.</p>}
+      {!!all.length && <div className="ad-scroll"><table className="ad-t">
         <thead><tr><th>Fecha</th><th>Cliente</th><th>Árboles</th><th>Ruta</th><th>Adelanto</th><th>Estado</th></tr></thead>
-        <tbody>{all.map((o) => (
-          <tr key={o.id}>
-            <td>{new Date(o.fecha).toLocaleDateString('es-CR', { day: 'numeric', month: 'short' })}</td>
-            <td><b>{o.nombre}</b></td>
-            <td>{o.items.map((x) => `${x.q} ${x.n}`).join(', ')}</td>
-            <td>{o.ruta}</td>
-            <td>₡{fmt((o.total || 0) * 1000)}</td>
-            <td><select value={est[o.id] || o.estado} onChange={(e) => setEst({ ...est, [o.id]: e.target.value })} className={'st-' + ESTADOS.indexOf(est[o.id] || o.estado)}>{ESTADOS.map((s) => <option key={s}>{s}</option>)}</select></td>
-          </tr>
-        ))}</tbody>
-      </table></div>
+        <tbody>{all.map((o) => {
+          const e = est[o.id] || o.estado;
+          return (
+            <tr key={o.id}>
+              <td>{new Date(o.fecha).toLocaleDateString('es-CR', { day: 'numeric', month: 'short' })}</td>
+              <td><b>{o.nombre}</b></td>
+              <td>{o.items.map((x) => `${x.q} ${x.n}`).join(', ')}</td>
+              <td>{o.ruta}</td>
+              <td>₡{fmt(adelOrden(o))}</td>
+              <td><select value={e} onChange={(ev) => cambiar(o, ev.target.value)} className={'st-' + ESTADOS.indexOf(e)}>{ESTADOS.map((x) => <option key={x}>{x}</option>)}</select></td>
+            </tr>
+          );
+        })}</tbody>
+      </table></div>}
     </div>
   );
 }
 
 function Catalogo() {
-  const hidden = useStore((s) => s.hidden);
+  const c = useContent();
+  const [hidden, setHidden] = useState(c.hidden);
+  const [base, setBase] = useState(String(c.adelanto));
+  const [adel, setAdel] = useState(() => Object.fromEntries(Object.entries(c.adel).map(([k, v]) => [k, String(v)])));
   const [cat, setCat] = useState('todas');
-  const tog = (id) => set((s) => ({ hidden: s.hidden.includes(id) ? s.hidden.filter((x) => x !== id) : [...s.hidden, id] }));
+  const [msg, setMsg] = useState(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { setHidden(c.hidden); setBase(String(c.adelanto)); setAdel(Object.fromEntries(Object.entries(c.adel).map(([k, v]) => [k, String(v)]))); }, [c]);
+  const tog = (id) => { setMsg(null); setHidden((h) => (h.includes(id) ? h.filter((x) => x !== id) : [...h, id])); };
+  const ok = (v) => v === '' || /^\d{1,7}$/.test(v.trim());
+  const save = async () => {
+    if (!/^\d{1,7}$/.test(base.trim())) return setMsg({ bad: true, t: 'Pon el adelanto general en colones, solo números.' });
+    if (!Object.values(adel).every(ok)) return setMsg({ bad: true, t: 'Revisa los adelantos: solo números, sin puntos ni ₡.' });
+    setBusy(true);
+    const r = await saveContent({ hidden, adelanto: Number(base), adel: Object.fromEntries(Object.entries(adel).filter(([, v]) => v.trim() !== '').map(([k, v]) => [k, Number(v)])) });
+    setBusy(false);
+    setMsg(r.ok ? { bad: false, t: isServer() ? 'Guardado. Ya se ve en el sitio.' : 'Guardado en este navegador (demostración).' } : { bad: true, t: r.error });
+  };
   return (
     <div className="ad-card">
-      <div className="ad-ch"><h3>Catálogo</h3><span>Apaga un árbol y desaparece del catálogo en las 5 opciones del sitio.</span></div>
-      <div className="ad-chips">{[{ k: 'todas', n: 'Todos' }, ...CATS].map((c) => <button key={c.k} aria-pressed={cat === c.k} onClick={() => setCat(c.k)}>{c.n}</button>)}</div>
+      <div className="ad-ch"><h3>Catálogo</h3><span>Apaga un árbol para quitarlo del sitio y pon cuánto adelanto se pide por cada uno.</span></div>
+      <label className="ad-base">Adelanto general por árbol
+        <span className="ad-money"><i>₡</i><input inputMode="numeric" value={base} onChange={(e) => { setMsg(null); setBase(e.target.value.replace(/[^\d]/g, '')); }} /></span>
+        <small>Se usa en los árboles que dejes en blanco.</small>
+      </label>
+      <div className="ad-chips">{[{ k: 'todas', n: 'Todos' }, ...CATS].map((x) => <button key={x.k} aria-pressed={cat === x.k} onClick={() => setCat(x.k)}>{x.n}</button>)}</div>
       <div className="ad-cat">{ARBOLES.filter((a) => cat === 'todas' || a.cat === cat).map((a) => {
         const on = !hidden.includes(a.id);
         return (
           <div key={a.id} className={`ad-pi ${on ? '' : 'off'}`}>
-            <img src={a.foto} alt="" /><div><b>{a.n}</b><small>{CATS.find((c) => c.k === a.cat).n}</small></div>
+            <img src={a.foto} alt="" /><div><b>{a.n}</b><small>{CATS.find((x) => x.k === a.cat).n}</small>
+            <label className="ad-adel"><span>Adelanto</span><span className="ad-money sm"><i>₡</i>
+              <input inputMode="numeric" aria-label={'Adelanto de ' + a.n} placeholder={fmt(Number(base) || 0)} value={adel[a.id] ?? ''}
+                onChange={(e) => { setMsg(null); setAdel({ ...adel, [a.id]: e.target.value.replace(/[^\d]/g, '') }); }} /></span>
+            </label></div>
             <button className={`sw ${on ? 'on' : ''}`} role="switch" aria-checked={on} aria-label={'Mostrar ' + a.n} onClick={() => tog(a.id)}><i /></button>
           </div>
         );
       })}</div>
+      <div className="ad-savebar">
+        {msg && <p className={msg.bad ? 'ad-err' : 'ad-ok'}>{msg.t}</p>}
+        <button type="button" className="ad-btn" onClick={save} disabled={busy}>{busy ? 'Guardando…' : 'Guardar cambios'}</button>
+      </div>
     </div>
   );
 }
@@ -256,6 +301,7 @@ export default function Admin() {
   const nuevos = useStore((s) => s.orders.length);
   const today = useMemo(() => new Date().toLocaleDateString('es-CR', { weekday: 'long', day: 'numeric', month: 'long' }), []);
   const [server, setServer] = useState(null); // null = revisando
+  const content = useContent();
   const [acct, setAcct] = useState(null);
   useEffect(() => {
     api('me').then((r) => {
@@ -282,13 +328,13 @@ export default function Admin() {
         <header className="ad-top">
           <button className="ad-menu" onClick={() => setMenu(!menu)} aria-label="Menú">☰</button>
           <div><h2>¡Hola, Verdely!</h2><small>{today}</small></div>
-          <span className="ad-demo-b">Datos de demostración</span>
+          {!server && <span className="ad-demo-b">Datos de demostración</span>}
         </header>
         <Routes>
-          <Route index element={<Resumen />} />
-          <Route path="pedidos" element={<Pedidos />} />
+          <Route index element={server ? <ResumenReal ARBOLES={ARBOLES} rutas={content.rutas} /> : <Resumen />} />
+          <Route path="pedidos" element={<Pedidos server={server} />} />
           <Route path="catalogo" element={<Catalogo />} />
-          <Route path="redes" element={<Marketing />} />
+          <Route path="redes" element={<>{server && <p className="ad-note">Esta sección es un ejemplo de cómo se verán las estadísticas de Facebook e Instagram. Se llena con datos reales cuando conectemos la cuenta de Meta.</p>}<Marketing /></>} />
           <Route path="visitas" element={<Visitas server={server} />} />
           <Route path="sitio" element={<Contenido />} />
           <Route path="cuenta" element={<Cuenta acct={acct} server={server} />} />
