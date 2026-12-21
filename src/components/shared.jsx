@@ -22,7 +22,7 @@ export function Parallax({ src, strength = 120, className = '', children, overla
   const y = useTransform(scrollYProgress, [0, 1], [0, strength]);
   return (
     <div ref={ref} className={`plx ${className}`}>
-      <motion.img src={src} alt="Finca de Vivero Verdely en Pérez Zeledón" style={{ y, scale: 1.15 }} />
+      <motion.img src={src} alt="Finca de Vivero Verdely en Tres Ríos de Volcán, Buenos Aires" style={{ y, scale: 1.15 }} />
       {overlay && <div className="plx-ov" style={{ background: overlay }} />}
       <div className="plx-c">{children}</div>
     </div>
@@ -193,7 +193,7 @@ export function CartDrawer({ open, onClose }) {
 /* ---------- Mapa de rutas ---------- */
 const CR = [[-85.7, 11.2], [-85.2, 11.05], [-84.9, 11.0], [-84.4, 10.95], [-83.9, 10.75], [-83.65, 10.93], [-83.4, 10.4], [-83.0, 10.0], [-82.6, 9.6], [-82.9, 9.45], [-82.95, 9.1], [-82.85, 8.6], [-82.85, 8.3], [-82.9, 8.05], [-83.1, 8.45], [-83.3, 8.4], [-83.55, 8.45], [-83.7, 8.6], [-83.65, 8.9], [-83.9, 9.2], [-84.2, 9.4], [-84.6, 9.62], [-84.85, 9.95], [-85.1, 9.78], [-85.25, 9.6], [-85.65, 9.9], [-85.85, 10.3], [-85.75, 10.8], [-85.7, 11.2]];
 const pj = ([x, y]) => [+((x + 86) * 160).toFixed(1), +((11.35 - y) * 150).toFixed(1)];
-const PZ_ = [-83.7, 9.37];
+const PZ_ = [-83.45, 9.22];
 export function RoutesMap({ land = '#cfe2c9', sea = '#e6efe3', ink = '#132218', compact }) {
   const [rk, setRk] = useState('caribe');
   const [px, py] = pj(PZ_);
@@ -223,7 +223,7 @@ export function RoutesMap({ land = '#cfe2c9', sea = '#e6efe3', ink = '#132218', 
           })}
           <circle cx={px} cy={py} r="14" fill="#f7c531" opacity=".35"><animate attributeName="r" values="12;24;12" dur="2.4s" repeatCount="indefinite" /></circle>
           <circle cx={px} cy={py} r="9" fill={ink} stroke="#f7c531" strokeWidth="3" />
-          <text x={px - 14} y={py + 30} textAnchor="end" fontSize="16" fontWeight="800" fill={ink}>Vivero Verdely · Pérez Zeledón</text>
+          <text x={px - 14} y={py + 30} textAnchor="end" fontSize="16" fontWeight="800" fill={ink}>Vivero Verdely · Buenos Aires</text>
           <text x="40" y="470" fontSize="14" fill={ink} opacity=".6">Océano Pacífico</text>
           <text x="470" y="120" fontSize="14" fill={ink} opacity=".6">Mar Caribe</text>
         </svg>

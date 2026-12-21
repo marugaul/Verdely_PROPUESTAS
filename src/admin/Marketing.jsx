@@ -48,7 +48,7 @@ const PUBS = [
   { id: 5, red: 'facebook', tipo: 'REEL', d: 4, t: '🍋 Limón mesino: produce todo el año y aguanta maceta grande. ¿Ya tiene el suyo?', img: A(14).foto, v: 12904, al: 9870, mg: 603, co: 88, cp: 120, gu: 44, mas: 58 },
   { id: 6, red: 'instagram', tipo: 'REEL', d: 5, t: '🟣 Jabuticaba: la fruta que nace pegada al tronco. Exótica y muy pedida.', img: A(28).foto, v: 5630, al: 4410, mg: 502, co: 47, cp: 66, gu: 120, mas: 40 },
   { id: 7, red: 'facebook', tipo: 'REEL', d: 6, t: '🎁 Promo: 4 árboles por ₡20.000 (3 frutales + 1 exótico). Válido para las tres rutas.', img: FINCA[6], v: 18233, al: 14002, mg: 940, co: 301, cp: 455, gu: 80, mas: 31, pag: 4200 },
-  { id: 8, red: 'tiktok', tipo: 'VIDEO', d: 8, t: 'Un día en el vivero en Pérez Zeledón ⛰️ con el Chirripó de fondo', img: FINCA[3], v: 22410, al: null, mg: 1820, co: 133, cp: 260, gu: 300, mas: 22 },
+  { id: 8, red: 'tiktok', tipo: 'VIDEO', d: 8, t: 'Un día en el vivero en Tres Ríos de Volcán ⛰️ Zona Sur', img: FINCA[3], v: 22410, al: null, mg: 1820, co: 133, cp: 260, gu: 300, mas: 22 },
   { id: 9, red: 'facebook', tipo: 'REEL', d: 10, t: '🥑 Aguacate Booth 7 y Puerto Rico: ¿cuál le conviene según su zona?', img: A(1).foto, v: 7820, al: 6011, mg: 377, co: 64, cp: 58, gu: 33, mas: 12 },
   { id: 10, red: 'instagram', tipo: 'FOTO', d: 12, t: 'Cosecha de manga Tommy en la finca 🥭', img: A(26).foto, v: 2140, al: 1880, mg: 260, co: 12, cp: 9, gu: 18, mas: 6 },
 ];

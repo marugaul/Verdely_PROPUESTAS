@@ -23,7 +23,7 @@ export default function Op3() {
       <section className="o3-hero"><div className="wrap o3-hg">
         <div>
           <Reveal as="h1">Llena tu patio de fruta y color</Reveal>
-          <Reveal delay={0.1} as="p">Mamón chino, mangostán, limones, naranjas, aguacates y más: 26 frutales injertados desde Pérez Zeledón, listos para sembrar.</Reveal>
+          <Reveal delay={0.1} as="p">Mamón chino, mangostán, limones, naranjas, aguacates y más: 26 frutales injertados desde la Zona Sur, listos para sembrar.</Reveal>
           <Reveal delay={0.2} className="o3-cta"><a className="btn" href="#plantas">Conoce los frutales</a><a className="btn g" href="#contacto">Pide por WhatsApp</a></Reveal>
         </div>
         <div className="o3-bub" aria-hidden="true">
@@ -55,7 +55,7 @@ export default function Op3() {
         <div className="wrap">
           <Reveal as="h2">¿Por qué Verdely?</Reveal>
           <div className="o3-nums">
-            {[['Injertados', 'Conservan la variedad del árbol madre y producen antes.'], ['Finca propia', 'Cultivados por nosotros en el Valle del General.'], ['Hasta tu zona', 'Rutas mensuales al GAM, Caribe y zona sur.']].map(([b, t], i) => (
+            {[['Injertados', 'Conservan la variedad del árbol madre y producen antes.'], ['Finca propia', 'Cultivados por nosotros en Tres Ríos de Volcán, Buenos Aires.'], ['Hasta tu zona', 'Rutas mensuales al GAM, Caribe y zona sur.']].map(([b, t], i) => (
               <Reveal key={b} delay={i * 0.1}><b>{b}</b><p>{t}</p></Reveal>
             ))}
           </div>
@@ -80,7 +80,7 @@ export default function Op3() {
         <p className="lead">Escríbenos y te atendemos al momento.</p>
         <ContactCards />
       </div></section>
-      <footer className="o3-f"><div className="wrap"><Logo size={34} /><span>© {new Date().getFullYear()} Vivero Verdely · Pérez Zeledón</span><CrvCredit /></div></footer>
+      <footer className="o3-f"><div className="wrap"><Logo size={34} /><span>© {new Date().getFullYear()} Vivero Verdely · Buenos Aires de Puntarenas</span><CrvCredit /></div></footer>
       <WaFab />
       <ProposalBar n={3} name="Tropical" />
     </div>

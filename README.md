@@ -1,6 +1,8 @@
 # Vivero Verdely · Propuestas de sitio web
 
-Cinco propuestas navegables del sitio de Vivero Verdely (frutales injertados, Pérez Zeledón) y un panel administrativo de demostración.
+Sitio de Vivero Verdely (frutales injertados, Tres Ríos de Volcán, Buenos Aires de Puntarenas): la opción 1 «Selva», escogida por el cliente, y un panel administrativo de demostración.
+
+Las otras propuestas (`src/Presentacion.jsx`, `src/options/Op2`–`Op5`) siguen en el código por si se ocupan, pero no están enlazadas en `src/main.jsx`.
 
 - **Ver en línea:** https://viveroverdely.com (Cloudflare Pages) · https://marugaul.github.io/Verdely_PROPUESTAS/ (GitHub Pages)
 - Panel: `#/admin` · usuario `verdely` · clave `demo2026` (solo demostración, datos de ejemplo)

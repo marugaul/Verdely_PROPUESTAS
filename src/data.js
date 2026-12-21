@@ -10,7 +10,7 @@ export const CONTACTO = {
   correo: 'viveroverdely@gmail.com',
   facebook: 'https://www.facebook.com/profile.php?id=100088634460607',
   reels: 'https://www.facebook.com/profile.php?id=100088634460607&sk=reels_tab',
-  zona: 'Pérez Zeledón, San José, Costa Rica',
+  zona: 'Tres Ríos de Volcán, Buenos Aires de Puntarenas, Costa Rica',
 };
 
 export const wa = (t) => `https://wa.me/${CONTACTO.whatsapp}?text=${encodeURIComponent(t)}`;
@@ -62,10 +62,10 @@ export const RUTAS = [
 ];
 
 export const PZ = [
-  { b: '3.821 m', t: 'Cerro Chirripó, el punto más alto de Costa Rica' },
-  { b: 'Nauyaca', t: 'Cataratas de 45 y 20 m en plena montaña' },
-  { b: 'Los Cusingos', t: 'Santuario con unas 200 especies de aves' },
-  { b: 'Café Brunca', t: 'Región de café de montaña reconocida' },
+  { b: 'Zona Sur', t: 'Tres Ríos de Volcán, Buenos Aires de Puntarenas' },
+  { b: 'Río Térraba', t: 'La cuenca más grande de Costa Rica riega la región' },
+  { b: 'La Amistad', t: 'Montañas de Talamanca, Patrimonio de la Humanidad' },
+  { b: 'Familia', t: 'Vivero familiar: producimos cada árbol nosotros mismos' },
 ];
 
 export const FINCA = Array.from({ length: 14 }, (_, i) => img(`finca/finca-${String(i + 1).padStart(2, '0')}.jpg`));

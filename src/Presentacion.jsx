@@ -17,7 +17,7 @@ const OPS = [
   { n: 3, name: 'Tropical', tag: 'Alegre y colorida', bg: '#ffd23f', acc: '#e83f6f', font: 'Unbounded, sans-serif', img: FINCA[13], prod: 20, light: true,
     f: ['Portada con frutas flotando', 'Categorías de colores que filtran el catálogo', 'Sección con la finca de fondo', 'Preguntas frecuentes'] },
   { n: 4, name: 'Huerta', tag: 'Premium de finca', bg: '#14402a', acc: '#f7c531', font: 'Fraunces, serif', img: FINCA[0], prod: 1,
-    f: ['Finca y montañas del Chirripó a pantalla completa', 'Selector de variedades con foto grande', 'Animación de cómo funciona el injerto', 'Armador de pedido con cantidades'] },
+    f: ['Finca y montañas del sur a pantalla completa', 'Selector de variedades con foto grande', 'Animación de cómo funciona el injerto', 'Armador de pedido con cantidades'] },
   { n: 5, name: 'Cosecha', tag: 'Llamativa, como los reels', bg: '#0b3b24', acc: '#ffd21f', font: 'Anton, sans-serif', img: FINCA[5], prod: 27,
     f: ['Títulos grandes estilo reels', '“Arma tu combo”: 3 favoritos + 1 exótico', 'Tarjetas que giran', 'Videos de Facebook'] },
 ];
@@ -110,7 +110,7 @@ export default function Presentacion() {
         )}
       </div></section>
 
-      <footer className="pr-f"><div className="wrap"><img src={LOGO} alt="" width="40" height="40" /><span>Vivero Verdely · Frutales injertados · Pérez Zeledón, Costa Rica</span><CrvCredit /></div></footer>
+      <footer className="pr-f"><div className="wrap"><img src={LOGO} alt="" width="40" height="40" /><span>Vivero Verdely · Frutales injertados · Buenos Aires de Puntarenas, Costa Rica</span><CrvCredit /></div></footer>
     </div>
   );
 }

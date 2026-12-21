@@ -37,7 +37,7 @@ export default function Op5() {
         <div className="wrap o5-hg">
           <div>
             <motion.h1 initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }}><small>Productores de</small>frutales injertados</motion.h1>
-            <Reveal delay={0.2} as="p">Desde nuestra finca en Pérez Zeledón, árboles de excelentes variedades genéticas listos para sembrar. Encárgalos y te los llevamos.</Reveal>
+            <Reveal delay={0.2} as="p">Desde nuestra finca en Tres Ríos de Volcán, Buenos Aires, árboles de excelentes variedades genéticas listos para sembrar. Encárgalos y te los llevamos.</Reveal>
             <Reveal delay={0.3} className="o5-cta"><a className="btn" href="#combo">Armar mi combo</a><a className="btn wa" href={wa('Hola Vivero Verdely, quiero información.')} target="_blank" rel="noopener">WhatsApp {CONTACTO.whatsappTxt}</a></Reveal>
           </div>
           <div className="o5-spot">
@@ -107,7 +107,7 @@ export default function Op5() {
 
       <section id="entregas"><div className="wrap">
         <Reveal as="h2">Rutas de entrega</Reveal>
-        <p className="lead">Salimos de Pérez Zeledón una vez al mes por ruta. Pedidos por encargo, con ₡1.000 de adelanto por árbol.</p>
+        <p className="lead">Salimos de Buenos Aires una vez al mes por ruta. Pedidos por encargo, con ₡1.000 de adelanto por árbol.</p>
         <div className="o5-rts">{RUTAS.map((r, i) => (
           <Reveal key={r.k} delay={i * 0.1} className="o5-rt" style={{ '--c': r.c }}>
             <div className="o5-rh"><h3>Ruta {r.n}</h3></div>
@@ -119,7 +119,7 @@ export default function Op5() {
 
       <Parallax src={FINCA[3]} className="o5-pz" overlay="linear-gradient(#0b3b24cc,#0b3b24ee)" strength={100}>
         <div className="wrap o5-pzg">
-          <div><Reveal as="h2">Hechos en el sur</Reveal><p className="lead">Nuestros árboles crecen en el Valle del General, a la sombra del Chirripó.</p></div>
+          <div><Reveal as="h2">Hechos en el sur</Reveal><p className="lead">Nuestros árboles crecen en Tres Ríos de Volcán, Buenos Aires de Puntarenas.</p></div>
           <div className="o5-big">{PZ.map((f) => <div key={f.b}><b>{f.b}</b><span>{f.t}</span></div>)}</div>
         </div>
       </Parallax>
@@ -136,7 +136,7 @@ export default function Op5() {
 
       <section id="preguntas" className="o5-faq"><div className="wrap o5-fg"><Reveal as="h2">Preguntas frecuentes</Reveal><Faq /></div></section>
       <section className="o5-ct"><div className="wrap"><Reveal as="h2">¿Listo para sembrar?</Reveal><ContactCards /></div></section>
-      <footer className="o5-f"><div className="wrap"><Logo size={34} /><span>© {new Date().getFullYear()} Vivero Verdely · Pérez Zeledón</span><CrvCredit /></div></footer>
+      <footer className="o5-f"><div className="wrap"><Logo size={34} /><span>© {new Date().getFullYear()} Vivero Verdely · Buenos Aires de Puntarenas</span><CrvCredit /></div></footer>
       <AnimatePresence>{toast && <motion.div className="o5-toast" initial={{ y: 80 }} animate={{ y: 0 }} exit={{ y: 80 }}>{toast}</motion.div>}</AnimatePresence>
       <WaFab />
       <ProposalBar n={5} name="Cosecha" />

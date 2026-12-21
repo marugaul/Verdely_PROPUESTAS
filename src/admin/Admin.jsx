@@ -169,7 +169,7 @@ function Login() {
         {err && <p className="ad-err">{err}</p>}
         <button className="ad-btn" type="submit">Entrar</button>
         <p className="ad-demo">Demostración · usuario <b>verdely</b> · clave <b>demo2026</b></p>
-        <Link to="/" className="link">← Volver a las propuestas</Link>
+        <Link to="/" className="link">← Volver al sitio</Link>
         <CrvCredit className="ad-crv" />
       </motion.form>
     </div>
@@ -190,7 +190,7 @@ export default function Admin() {
         <div className="ad-brand"><img src={LOGO} alt="" /><span>Verdely<small>Panel</small></span></div>
         <nav>{L.map(([p, n, ic]) => <NavLink key={n} end to={'/admin' + (p ? '/' + p : '')} onClick={() => setMenu(false)}><span>{ic}</span>{n}{p === 'pedidos' && nuevos > 0 && <em>{nuevos}</em>}</NavLink>)}</nav>
         <div className="ad-sf">
-          <Link to="/">← Propuestas</Link>
+          <Link to="/">← Ver el sitio</Link>
           <button onClick={() => set(() => ({ auth: false }))}>Cerrar sesión</button>
         </div>
       </aside>

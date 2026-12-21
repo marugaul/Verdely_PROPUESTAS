@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ARBOLES, FINCA, HERO, PZ, byId } from '../data';
-import { Reveal, Parallax, Logo, Catalog, CartButton, RoutesMap, Faq, ContactCards, WaFab, ProposalBar, ProductModal, useTitle, CrvCredit } from '../components/shared';
+import { Reveal, Parallax, Logo, Catalog, CartButton, RoutesMap, Faq, ContactCards, WaFab, ProductModal, useTitle, CrvCredit } from '../components/shared';
 import O1Pedido from './O1Pedido';
 import O1Nosotros from './O1Nosotros';
 import './op1.css';
@@ -18,7 +18,7 @@ const pick = (a) => {
 };
 
 export default function Op1() {
-  useTitle('Vivero Verdely · Opción 1 Selva');
+  useTitle('Vivero Verdely · Frutales injertados');
   const [step, setStep] = useState(0);
   const [ans, setAns] = useState({});
   const [open, setOpen] = useState(null);
@@ -38,9 +38,9 @@ export default function Op1() {
       <Parallax src={HERO} className="o1-hero" overlay="linear-gradient(100deg,#071a10f2 0%,#0b2a1cc0 45%,#0b2a1c40 100%)">
         <div className="wrap o1-hg">
           <div>
-            <Reveal><span className="o1-k">Productores en Pérez Zeledón</span></Reveal>
+            <Reveal><span className="o1-k">Productores en la Zona Sur</span></Reveal>
             <Reveal delay={0.1} as="h1">Frutales injertados que <em>dan cosecha</em></Reveal>
-            <Reveal delay={0.2} as="p">Árboles de excelentes variedades genéticas, cultivados en nuestra finca al pie del Chirripó y llevados por encargo hasta tu zona.</Reveal>
+            <Reveal delay={0.2} as="p">Árboles de excelentes variedades genéticas, cultivados en nuestra finca de Tres Ríos de Volcán, Buenos Aires y llevados por encargo hasta tu zona.</Reveal>
             <Reveal delay={0.3} className="o1-cta"><a className="btn" href="#test">Encuentra tu árbol ideal →</a><a className="btn ghost" href="#catalogo">Ver 26 variedades</a></Reveal>
           </div>
           <div className="o1-fan" aria-hidden="true">
@@ -106,7 +106,7 @@ export default function Op1() {
           <div>
             <Reveal><span className="o1-k">Nuestra tierra</span></Reveal>
             <Reveal as="h2">Crecen entre <em>montañas</em></Reveal>
-            <Reveal as="p" className="lead">Nuestra finca está en Pérez Zeledón, en el Valle del General. Días cálidos, noches frescas y lluvias generosas hacen que cada injerto salga fuerte del vivero.</Reveal>
+            <Reveal as="p" className="lead">Nuestra finca está en Tres Ríos de Volcán, Buenos Aires de Puntarenas, en la Zona Sur. Días cálidos, noches frescas y lluvias generosas hacen que cada injerto salga fuerte del vivero.</Reveal>
             <div className="o1-facts">{PZ.map((f, i) => <Reveal key={f.b} delay={i * 0.08} className="o1-fact"><b>{f.b}</b><span>{f.t}</span></Reveal>)}</div>
           </div>
           <div className="o1-col">
@@ -136,12 +136,11 @@ export default function Op1() {
         <ContactCards />
       </div></section>
 
-      <footer className="o1-f"><div className="wrap"><Logo size={36} /><span>© {new Date().getFullYear()} Vivero Verdely · Pérez Zeledón, Costa Rica</span><CrvCredit /></div></footer>
+      <footer className="o1-f"><div className="wrap"><Logo size={36} /><span>© {new Date().getFullYear()} Vivero Verdely · Buenos Aires de Puntarenas, Costa Rica</span><CrvCredit /></div></footer>
 
       <ProductModal a={open} onClose={() => setOpen(null)} />
       <AnimatePresence>{lb && <motion.div className="modal-bg" onClick={() => setLb(null)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><motion.img src={lb} alt="Finca Verdely" style={{ maxHeight: '88vh', borderRadius: 18 }} initial={{ scale: 0.9 }} animate={{ scale: 1 }} /></motion.div>}</AnimatePresence>
       <WaFab />
-      <ProposalBar n={1} name="Selva" />
     </div>
   );
 }

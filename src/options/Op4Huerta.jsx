@@ -32,9 +32,9 @@ export default function Op4() {
         <svg className="o4-mt" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 220L130 160 230 190 360 110 470 150 600 60 700 120 820 90 940 160 1060 120 1200 170V300H0z" fill="#0d2b1c" opacity=".55" /><path d="M600 60l-22 32 13-4 9 12 9-15 13 9z" fill="#fff" opacity=".75" /><path d="M0 260L170 210 330 240 520 190 700 230 880 200 1050 240 1200 220V300H0z" fill="#0d2b1c" /></svg>
         <div className="wrap o4-hg">
           <div>
-            <Reveal><span className="o4-eye">Productores en Pérez Zeledón</span></Reveal>
+            <Reveal><span className="o4-eye">Productores en la Zona Sur</span></Reveal>
             <Reveal delay={0.1} as="h1">Frutales injertados que <em>dan cosecha</em></Reveal>
-            <Reveal delay={0.2} as="p">Producimos árboles frutales con excelentes variedades genéticas en nuestra finca, al pie del Chirripó.</Reveal>
+            <Reveal delay={0.2} as="p">Producimos árboles frutales con excelentes variedades genéticas en nuestra finca de Tres Ríos de Volcán, Buenos Aires.</Reveal>
             <Reveal delay={0.3} className="o4-cta"><a className="btn" href="#variedades">Ver variedades</a><a className="btn ghost" href="#pedido">Armar mi pedido</a></Reveal>
           </div>
           <Reveal delay={0.4} className="o4-next">
@@ -146,7 +146,7 @@ export default function Op4() {
 
       <section className="o4-faq"><div className="wrap o4-fg"><Reveal as="h2">Preguntas frecuentes</Reveal><Faq /></div></section>
       <section id="contacto" style={{ paddingTop: 0 }}><div className="wrap"><Reveal as="h2">Hablemos de tus frutales</Reveal><ContactCards /></div></section>
-      <footer className="o4-f"><div className="wrap"><Logo size={34} /><span>© {new Date().getFullYear()} Vivero Verdely · Frutales injertados · Pérez Zeledón</span><CrvCredit /></div></footer>
+      <footer className="o4-f"><div className="wrap"><Logo size={34} /><span>© {new Date().getFullYear()} Vivero Verdely · Frutales injertados · Buenos Aires de Puntarenas</span><CrvCredit /></div></footer>
       <WaFab />
       <ProposalBar n={4} name="Huerta" />
     </div>

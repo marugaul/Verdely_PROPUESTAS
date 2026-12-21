@@ -27,9 +27,9 @@ export default function Op2() {
 
       <section className="o2-hero"><div className="wrap o2-hg">
         <div>
-          <Reveal><span className="o2-eye">Vivero en Pérez Zeledón</span></Reveal>
+          <Reveal><span className="o2-eye">Vivero en la Zona Sur</span></Reveal>
           <Reveal delay={0.1} as="h1">Tu propio árbol de fruta, <span>injertado</span> y listo para sembrar.</Reveal>
-          <Reveal delay={0.2} as="p">Cultivamos 26 variedades de frutales en nuestra finca del Valle del General y los llevamos por encargo al GAM, al Caribe y a la zona sur.</Reveal>
+          <Reveal delay={0.2} as="p">Cultivamos 26 variedades de frutales en nuestra finca de Tres Ríos de Volcán, Buenos Aires y los llevamos por encargo al GAM, al Caribe y a la zona sur.</Reveal>
           <Reveal delay={0.3} className="o2-cta"><a className="btn" href="#espacios">Elegir por espacio</a><a className="btn ghost" href="#catalogo">Ver catálogo</a></Reveal>
           <Reveal delay={0.4} className="o2-stats"><div><b>26</b><span>variedades</span></div><div><b>3</b><span>rutas al mes</span></div><div><b>₡1.000</b><span>aparta tu árbol</span></div></Reveal>
         </div>
@@ -93,7 +93,7 @@ export default function Op2() {
 
       <section id="entregas" className="o2-rt"><div className="wrap">
         <Reveal><span className="o2-eye">Entregas</span></Reveal>
-        <Reveal as="h2">Salimos de Pérez Zeledón cada mes</Reveal>
+        <Reveal as="h2">Salimos de Buenos Aires cada mes</Reveal>
         <RoutesMap land="#f3e6d8" sea="#fbf6f0" ink="#1b211c" />
       </div></section>
 
@@ -114,7 +114,7 @@ export default function Op2() {
         <p className="lead">Escríbenos y te ayudamos a escoger los frutales ideales para tu espacio.</p>
         <ContactCards />
       </div></section>
-      <footer className="o2-f"><div className="wrap"><Logo size={34} /><span>© {new Date().getFullYear()} Vivero Verdely · Frutales injertados · Pérez Zeledón</span><CrvCredit /></div></footer>
+      <footer className="o2-f"><div className="wrap"><Logo size={34} /><span>© {new Date().getFullYear()} Vivero Verdely · Frutales injertados · Buenos Aires de Puntarenas</span><CrvCredit /></div></footer>
 
       <ProductModal a={open} onClose={() => setOpen(null)} />
       <WaFab />
