@@ -139,6 +139,8 @@ export async function onRequest({ request: req, env, params }) {
     const rutas = Array.isArray(body.rutas) ? body.rutas.slice(0, 12).map((r) => ({
       k: str(r.k, 40) || rand(4), n: str(r.n, 40) || 'Ruta', c: /^#[0-9a-f]{6}$/i.test(r.c) ? r.c : '#2f9e55',
       d: str(r.d, 160), fecha: str(r.fecha, 60), activa: r.activa !== false,
+      dia: /^\d{4}-\d{2}-\d{2}$/.test(r.dia) ? r.dia : '', hi: /^([01]\d|2[0-3]):[0-5]\d$/.test(r.hi) ? r.hi : '',
+      hf: /^([01]\d|2[0-3]):[0-5]\d$/.test(r.hf) ? r.hf : '', pronto: !!r.pronto,
     })) : [];
     const banner = Array.isArray(body.banner) ? body.banner.map((t) => str(t, 80)).filter(Boolean).slice(0, 60) : [];
     const hidden = Array.isArray(body.hidden) ? body.hidden.map(Number).filter((n) => n > 0).slice(0, 200) : [];

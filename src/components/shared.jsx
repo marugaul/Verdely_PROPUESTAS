@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence, useScroll, useTransform } from 'motion/react';
 import { ARBOLES, CATS, CONTACTO, FAQ, wa, byId, LOGO, img } from '../data';
-import { useRutas, useHidden, useAdelanto, colones } from '../content';
+import { useRutas, useHidden, useAdelanto, colones, entrega, entregaTxt } from '../content';
 import { trackTree } from '../track';
 import { useStore, addToCart, clearCart, saveOrder, set } from '../store';
 
@@ -179,7 +179,7 @@ export function CartDrawer({ open, onClose }) {
                 <div className="dsum"><span>{total} árbol{total > 1 ? 'es' : ''}</span><b>Adelanto {colones(adelanto)}</b></div>
                 <label>Tu nombre<input value={nombre} onChange={(e) => setNombre(e.target.value)} autoComplete="name" /></label>
                 <label>Entrega<select value={ruta === 'vivero' ? 'vivero' : r.k} onChange={(e) => setRuta(e.target.value)}>
-                  {RUTAS.map((x) => <option key={x.k} value={x.k}>Ruta {x.n}: {x.d}{x.fecha ? ` · próxima: ${x.fecha}` : ''}</option>)}
+                  {RUTAS.map((x) => <option key={x.k} value={x.k}>Ruta {x.n}: {x.d}{entregaTxt(x) ? ` · próxima: ${entregaTxt(x)}` : ''}</option>)}
                   <option value="vivero">Retiro en el vivero</option>
                 </select></label>
                 {sent ? (
@@ -240,7 +240,7 @@ export function RoutesMap({ land = '#cfe2c9', sea = '#e6efe3', ink = '#132218', 
       <div className="rtabs">
         {RUTAS.map((r) => (
           <button key={r.k} className="rt" aria-pressed={r.k === rk} style={{ '--c': r.c }} onClick={() => setRk(r.k)}>
-            <i /><span><b>Ruta {r.n}</b><span>{r.d}</span>{r.fecha && <em className="rt-f">Próxima entrega: {r.fecha}</em>}</span>
+            <i /><span><b>Ruta {r.n}{entrega(r)?.pronto && <em className="rt-p">Muy pronto</em>}</b><span>{r.d}</span><Entrega r={r} /></span>
           </button>
         ))}
         <p className="muted small">Entregas mensuales por encargo. ¿Tu zona no aparece? Escríbenos, o retira en el vivero.</p>
@@ -316,5 +316,20 @@ export function CrvCredit({ className = '', tone = 'light' }) {
       <span>Diseñado y desarrollado por</span>
       <img src={img(dark ? 'crv-soft-light.svg' : 'crv-soft.svg')} alt="CRV Soft" width="80" height="34" />
     </a>
+  );
+}
+
+/** Próxima entrega de una ruta: fecha con calendario, horario y nota que pone Verdely en el panel. */
+function Entrega({ r }) {
+  const e = entrega(r);
+  if (!e?.dia && !r.fecha) return null;
+  return (
+    <span className="rt-e">
+      {e?.dia && <em className={`rt-f ${e.cuando}`}>
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
+        {e.cuando === 'hoy' ? 'Hoy' : e.cuando === 'manana' ? 'Mañana' : e.dia}{e.horas && <small> · {e.horas}</small>}
+      </em>}
+      {r.fecha && <small className="rt-n">{r.fecha}</small>}
+    </span>
   );
 }
