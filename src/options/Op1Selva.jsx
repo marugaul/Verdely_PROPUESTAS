@@ -4,12 +4,13 @@ import { ARBOLES, FINCA, HERO, PZ, byId } from '../data';
 import { Reveal, Parallax, Logo, Catalog, CartButton, RoutesMap, Faq, ContactCards, WaFab, ProductModal, useTitle, CrvCredit } from '../components/shared';
 import O1Pedido from './O1Pedido';
 import O1Nosotros from './O1Nosotros';
+import Ico from './O1Icons';
 import './op1.css';
 
 const QS = [
-  { k: 'esp', q: '¿Dónde lo vas a sembrar?', o: [['🪴', 'En maceta grande', 'Terraza o patio pequeño', 'maceta'], ['🏡', 'En el patio de la casa', 'Espacio de tierra mediano', 'patio'], ['🌄', 'En finca o lote', 'Mucho espacio', 'finca']] },
-  { k: 'gusto', q: '¿Qué frutas te gustan más?', o: [['🍋', 'Cítricos', 'Limones, naranjas, mandarinas', 'citricos'], ['🥭', 'Tropicales', 'Mamón chino, mango, carambola', 'tropicales'], ['✨', 'Algo exótico', 'Mangostán, jabuticaba, limón caviar', 'exoticos']] },
-  { k: 'uso', q: '¿Para qué lo quieres?', o: [['🥤', 'Jugos y refrescos', 'Fruta para la casa', 'jugo'], ['🧺', 'Cosechar y compartir', 'Mucha producción', 'cosecha'], ['🎁', 'Regalar', 'Un árbol especial', 'regalo']] },
+  { k: 'esp', q: '¿Dónde lo vas a sembrar?', o: [['maceta', 'En maceta grande', 'Terraza o patio pequeño', 'maceta'], ['patio', 'En el patio de la casa', 'Espacio de tierra mediano', 'patio'], ['finca', 'En finca o lote', 'Mucho espacio', 'finca']] },
+  { k: 'gusto', q: '¿Qué frutas te gustan más?', o: [['citricos', 'Cítricos', 'Limones, naranjas, mandarinas', 'citricos'], ['tropicales', 'Tropicales', 'Mamón chino, mango, carambola', 'tropicales'], ['exoticos', 'Algo exótico', 'Mangostán, jabuticaba, limón caviar', 'exoticos']] },
+  { k: 'uso', q: '¿Para qué lo quieres?', o: [['jugo', 'Jugos y refrescos', 'Fruta para la casa', 'jugo'], ['cosecha', 'Cosechar y compartir', 'Mucha producción', 'cosecha'], ['regalo', 'Regalar', 'Un árbol especial', 'regalo']] },
 ];
 const pick = (a) => {
   const pool = ARBOLES.filter((x) => (a.gusto === 'exoticos' ? x.exo : x.cat === a.gusto || (a.gusto === 'tropicales' && x.cat === 'aguacates')));
@@ -70,7 +71,7 @@ export default function Op1() {
                   <div className="o1-opts">
                     {QS[step].o.map(([ic, t, d, v]) => (
                       <motion.button key={v} whileHover={{ x: 6 }} whileTap={{ scale: 0.98 }} onClick={() => { setAns({ ...ans, [QS[step].k]: v }); setStep(step + 1); }}>
-                        <span className="ic">{ic}</span><span><b>{t}</b><small>{d}</small></span>
+                        <span className="ic"><Ico n={ic} size={26} /></span><span><b>{t}</b><small>{d}</small></span>
                       </motion.button>
                     ))}
                   </div>
