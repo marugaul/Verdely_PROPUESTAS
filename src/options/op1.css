@@ -62,6 +62,8 @@
 .o1-f{background:#05140d;color:var(--soft);padding:36px 0 110px}
 .o1-f .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
 .o1-f .logo{color:#fff}
+.o1-f .o1-credit{justify-content:center;margin-top:28px;padding-top:22px;border-top:1px solid #ffffff14;}
+@media(max-width:640px){.o1-f .o1-credit .crv-d{flex-direction:column;gap:10px}.o1-f .o1-credit .crv-d span{border:0;padding:0}}
 .o1-adm{text-decoration:none;display:inline-flex;align-items:center;gap:8px;color:var(--soft);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600}
 .o1-adm:hover{color:var(--acc);border-color:var(--acc)}
 @media(max-width:900px){.o1-links{display:none}.o1-nav .cartbtn{margin-left:auto}.o1-hg,.o1-qg,.o1-pzg,.o1-fg{grid-template-columns:minmax(0,1fr)}.o1-fan{height:320px}.o1-fan img{width:200px}}

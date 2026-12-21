@@ -140,7 +140,7 @@ export default function Op1() {
         <ContactCards />
       </div></section>
 
-      <footer className="o1-f"><div className="wrap"><Logo size={36} /><span>© {new Date().getFullYear()} Vivero Verdely · Buenos Aires de Puntarenas, Costa Rica</span><a className="o1-adm" href="#/admin"><Ico n="candado" size={18} />Panel administrativo</a><CrvCredit /></div></footer>
+      <footer className="o1-f"><div className="wrap"><Logo size={36} /><span>© {new Date().getFullYear()} Vivero Verdely · Buenos Aires de Puntarenas, Costa Rica</span><a className="o1-adm" href="#/admin"><Ico n="candado" size={18} />Panel administrativo</a></div><div className="wrap o1-credit"><CrvCredit tone="dark" /></div></footer>
 
       <ProductModal a={open} onClose={() => setOpen(null)} />
       <AnimatePresence>{lb && <motion.div className="modal-bg" onClick={() => setLb(null)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><motion.img src={lb} alt="Finca Verdely" style={{ maxHeight: '88vh', borderRadius: 18 }} initial={{ scale: 0.9 }} animate={{ scale: 1 }} /></motion.div>}</AnimatePresence>

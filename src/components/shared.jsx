@@ -304,11 +304,12 @@ export function ProposalBar({ n, name }) {
 
 export function useTitle(t) { useEffect(() => { document.title = t; window.scrollTo(0, 0); }, [t]); }
 
-export function CrvCredit({ className = '' }) {
+export function CrvCredit({ className = '', tone = 'light' }) {
+  const dark = tone === 'dark';
   return (
-    <a className={`crv ${className}`} href="https://www.crv-soft.com/" target="_blank" rel="noopener">
+    <a className={`crv ${dark ? 'crv-d' : ''} ${className}`} href="https://www.crv-soft.com/" target="_blank" rel="noopener" aria-label="Diseñado y desarrollado por CRV Soft">
       <span>Diseñado y desarrollado por</span>
-      <img src={img('crv-soft.png')} alt="CRV Soft" width="70" height="30" />
+      <img src={img(dark ? 'crv-soft-light.svg' : 'crv-soft.svg')} alt="CRV Soft" width="80" height="34" />
     </a>
   );
 }
