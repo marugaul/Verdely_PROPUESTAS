@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ARBOLES, FINCA, HERO, PZ, byId } from '../data';
 import { Reveal, Parallax, Logo, Catalog, CartButton, RoutesMap, Faq, ContactCards, WaFab, ProposalBar, ProductModal, useTitle, CrvCredit } from '../components/shared';
+import O1Pedido from './O1Pedido';
+import O1Nosotros from './O1Nosotros';
 import './op1.css';
 
 const QS = [
@@ -28,7 +30,7 @@ export default function Op1() {
       <header className="o1-h">
         <div className="wrap o1-nav">
           <Logo size={42} />
-          <nav className="o1-links"><a href="#test">Árbol ideal</a><a href="#catalogo">Catálogo</a><a href="#tierra">Nuestra tierra</a><a href="#entregas">Entregas</a><a href="#contacto">Contacto</a></nav>
+          <nav className="o1-links"><a href="#nosotros">Quiénes somos</a><a href="#test">Árbol ideal</a><a href="#catalogo">Catálogo</a><a href="#entregas">Entregas</a><a href="#pedido">Hacer pedido</a><a href="#contacto">Contacto</a></nav>
           <CartButton />
         </div>
       </header>
@@ -51,6 +53,8 @@ export default function Op1() {
       </Parallax>
 
       <div className="o1-mq" aria-hidden="true"><div>{[...ARBOLES, ...ARBOLES].map((a, i) => <span key={i}>{a.n} ✦</span>)}</div></div>
+
+      <O1Nosotros />
 
       <section id="test" className="o1-quiz"><div className="wrap">
         <Reveal><span className="o1-k">Test de 30 segundos</span></Reveal>
@@ -119,6 +123,8 @@ export default function Op1() {
         <Reveal as="h2">Llevamos tus árboles por <em>todo el país</em></Reveal>
         <RoutesMap land="#1f5a40" sea="#123a2a" ink="#e9f3ec" />
       </div></section>
+
+      <O1Pedido />
 
       <section className="o1-faq"><div className="wrap o1-fg">
         <div><Reveal as="h2">Preguntas <em>frecuentes</em></Reveal><p className="muted">¿Otra duda? Escríbenos al WhatsApp 7064 3193.</p></div>
